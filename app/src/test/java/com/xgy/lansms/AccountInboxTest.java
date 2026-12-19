@@ -94,7 +94,7 @@ public class AccountInboxTest {
         JSONObject a = AccountApi.accountMessage("a", "r", row(1).put("body", "private A"));
         JSONObject b = AccountApi.accountMessage("b", "r", row(1).put("body", "private B"));
         String original = lan + "\n" + paired + "\n" + a + "\n" + b + "\n";
-        Files.writeString(inbox.toPath(), original, StandardCharsets.UTF_8);
+        Files.write(inbox.toPath(), original.getBytes(StandardCharsets.UTF_8));
 
         List<JSONObject> loggedOut = CloudInboxStore.localHistory(dir, "", 200);
         assertEquals(2, loggedOut.size());
@@ -104,7 +104,7 @@ public class AccountInboxTest {
         assertEquals(2, forA.size()); // LAN/account copies of the same delivery appear once.
         assertEquals("private A", forA.get(0).getString("text"));
         assertEquals("private B", CloudInboxStore.localHistory(dir, "b", 200).get(0).getString("text"));
-        assertEquals(original, Files.readString(inbox.toPath(), StandardCharsets.UTF_8));
+        assertEquals(original, new String(Files.readAllBytes(inbox.toPath()), StandardCharsets.UTF_8));
     }
 
     @Test public void localHistoryLimitCountsUniqueVisibleDeliveries() throws Exception {
@@ -112,7 +112,7 @@ public class AccountInboxTest {
         String rows = "{\"id\":\"one\",\"text\":\"old\"}\n"
             + "{\"id\":\"two\"}\n{\"id\":\"one\",\"text\":\"latest\"}\n"
             + "{\"id\":\"three\"}\n{\"id\":\"hidden\",\"accountUserId\":\"other\"}\n";
-        Files.writeString(new File(dir, "cloud-inbox.jsonl").toPath(), rows, StandardCharsets.UTF_8);
+        Files.write(new File(dir, "cloud-inbox.jsonl").toPath(), rows.getBytes(StandardCharsets.UTF_8));
         List<JSONObject> recent = CloudInboxStore.localHistory(dir, "", 2);
         assertEquals(2, recent.size());
         assertEquals("three", recent.get(0).getString("id"));
@@ -122,8 +122,8 @@ public class AccountInboxTest {
 
     @Test public void localHistorySkipsDamagedAndUnidentifiedRows() throws Exception {
         File dir = temp.newFolder();
-        Files.writeString(new File(dir, "cloud-inbox.jsonl").toPath(),
-            "not-json\n{}\n{\"id\":\"valid\"}\n{\"id\":", StandardCharsets.UTF_8);
+        Files.write(new File(dir, "cloud-inbox.jsonl").toPath(),
+            "not-json\n{}\n{\"id\":\"valid\"}\n{\"id\":".getBytes(StandardCharsets.UTF_8));
         assertEquals("valid", CloudInboxStore.localHistory(dir, "", 200).get(0).getString("id"));
         assertEquals(1, CloudInboxStore.localHistory(dir, "", 200).size());
     }

@@ -1,4 +1,21 @@
-# MsgDock
+# MsgSync 2.0
+
+多台设备，一个收件箱。手机收到短信，在电脑点一下就能复制验证码。电脑上的日历提醒，也可以在另一台设备上看到。
+
+[打开网页版](https://msgsync.top/inbox) · [下载 Android 和 Windows](https://msgsync.top/#downloads) · [开始使用](docs/msgsync/guide.md) · [隐私说明](docs/msgsync/privacy.md) · [验证范围](docs/msgsync/validation.md)
+
+| 使用场景 | 从这里开始 |
+| --- | --- |
+| 手机和电脑长期一起用 | 在两台个人设备上用同一账号登录，按需打开短信或应用通知 |
+| 手机要上交，只想把消息发出去 | 在 Android 设置中打开「超级省电」。后台停止持续收件，已授权的外发仍需网络和系统支持 |
+| 临时借一台电脑 | 网页或 Windows 选择「临时使用」，在可信设备上扫码确认。只收新消息，30 分钟内退出 |
+| 换了新设备 | 用密码登录解锁授权历史。注册时请单独保存恢复密钥 |
+
+2.0 使用独立账号和端到端加密的消息通道。访问 [2.0 源码与构建说明](v2/) · [协议设计](DESIGN.md) · [产品介绍](docs/msgsync/product.md)。
+
+## 仍在使用 MsgDock 0.7
+
+两个版本可以并存。原有账号、配对和历史保留在旧版，暂不自动迁移。以下说明仅适用于 **MsgDock 0.7**。
 
 MsgDock 把 Android 收到的传统 SMS 同步到局域网 Windows、互联网 Windows 和 Web 收件箱。
 本版本是在原 Xgy LAN SMS 上的兼容升级：已有短信监听、锁屏前台服务、LAN 58123/58124、

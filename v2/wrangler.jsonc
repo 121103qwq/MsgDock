@@ -1,0 +1,25 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name":"msgsync-v2",
+  "main":"worker/index.ts",
+  "compatibility_date":"2026-08-20",
+  "workers_dev":false,
+  "preview_urls":false,
+  "observability":{"enabled":false},
+  "assets":{
+    "directory":"./dist","binding":"ASSETS",
+    "not_found_handling":"single-page-application",
+    "run_worker_first":["/api/*","/ws","/health"]
+  },
+  "d1_databases":[{
+    "binding":"DB","database_name":"msgsync-v2",
+    "database_id":"b2466049-ba31-416c-bee9-b238cdb8f709","migrations_dir":"migrations"
+  }],
+  "durable_objects":{"bindings":[{"name":"ROOM","class_name":"Room"}]},
+  "migrations":[{"tag":"v1","new_sqlite_classes":["Room"]}],
+  "ratelimits":[
+    {"name":"AUTH_LIMIT","namespace_id":"267521","simple":{"limit":30,"period":60}},
+    {"name":"SEND_LIMIT","namespace_id":"267522","simple":{"limit":120,"period":60}}
+  ],
+  "triggers":{"crons":["23 * * * *"]}
+}

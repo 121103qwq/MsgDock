@@ -1,0 +1,66 @@
+plugins {
+    id 'com.android.application' version '8.10.1'
+}
+
+def signingPath = System.getenv('MSGSYNC_KEYSTORE')
+def signingPass = System.getenv('MSGSYNC_SIGN_PASS')
+
+android {
+    namespace 'com.msgsync.client'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'com.msgsync.client'
+        minSdk 26
+        targetSdk 36
+        versionCode 20
+        versionName '2.0.0'
+        buildConfigField 'String', 'ORIGIN', '"https://msgsync.top"'
+        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
+    }
+    buildFeatures { buildConfig true }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    signingConfigs {
+        if (signingPath && signingPass) {
+            production {
+                storeFile file(signingPath)
+                storePassword signingPass
+                keyAlias 'msgsync'
+                keyPassword signingPass
+            }
+        }
+    }
+    buildTypes {
+        debug {
+            applicationIdSuffix '.debug'
+            buildConfigField 'String', 'ORIGIN', '"http://127.0.0.1:48783"'
+        }
+        release {
+            if (signingPath && signingPass) signingConfig signingConfigs.production
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'rules.pro'
+        }
+    }
+    sourceSets { main { assets.srcDirs = ['../dist'] } }
+    lint { abortOnError true }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.14.0'
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20250107'
+    androidTestImplementation 'androidx.test:runner:1.6.2'
+    androidTestImplementation 'androidx.test.ext:junit:1.2.1'
+}
+
+tasks.register('checkWeb') {
+    doLast {
+        ['app.js', 'app.css', 'entry.js', 'index.html'].each {
+            if (!file('../dist/' + it).isFile()) throw new GradleException('Run npm run build in v2 first.')
+        }
+    }
+}
+preBuild.dependsOn 'checkWeb'

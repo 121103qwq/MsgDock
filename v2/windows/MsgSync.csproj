@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <AssemblyName>MsgSync</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>../build/brand/MsgSync.ico</ApplicationIcon>
+    <Version>2.0.0</Version>
+    <Company>MsgSync</Company>
+    <Product>MsgSync</Product>
+    <Description>多台设备，一个收件箱。</Description>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <DebugType Condition="'$(Configuration)' == 'Debug'">embedded</DebugType>
+    <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4078.44"/>
+    <PackageReference Include="Microsoft.Toolkit.Uwp.Notifications" Version="7.1.3"/>
+    <EmbeddedResource Include="../dist/app.js;../dist/index.html;../dist/home.css;../dist/app.css;../dist/entry.js;../dist/icon.svg;../dist/licenses.txt">
+      <LogicalName>MsgSync.ui.%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="$(NuGetPackageRoot)microsoft.web.webview2/1.0.4078.44/NOTICE.txt" LogicalName="MsgSync.WebView2.Notice"/>
+    <EmbeddedResource Include="$(NuGetPackageRoot)microsoft.web.webview2/1.0.4078.44/LICENSE.txt" LogicalName="MsgSync.WebView2.License"/>
+    <EmbeddedResource Include="$(NuGetPackageRoot)microsoft.toolkit.uwp.notifications/7.1.3/License.md" LogicalName="MsgSync.Notifications.License"/>
+  </ItemGroup>
+  <ItemGroup Condition="'$(Configuration)' == 'Debug'">
+    <EmbeddedResource Include="../build/desktop-test.js" LogicalName="MsgSync.ui.test.js"/>
+  </ItemGroup>
+  <Target Name="WinFormsReferencesOnly" BeforeTargets="ResolveAssemblyReferences">
+    <ItemGroup>
+      <Reference Remove="@(Reference)" Condition="'%(FileName)' == 'Microsoft.Web.WebView2.Wpf'"/>
+    </ItemGroup>
+  </Target>
+</Project>

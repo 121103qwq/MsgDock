@@ -1,0 +1,15 @@
+dist/
+bin/
+obj/
+*.pfx
+*.user
+*.msix
+*.pem
+*.key
+*.p12
+*.dpapi
+*.cer
+*.local
+.env*
+.dev.vars*
+worker-configuration.d.ts

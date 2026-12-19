@@ -1,0 +1,38 @@
+{
+  "name": "msgsync",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/*.test.mjs && vitest run",
+    "dev": "npm run build && wrangler dev --local",
+    "dry": "npm run build && wrangler deploy --dry-run"
+  },
+  "dependencies": {
+    "@ui-sdk/core": "^0.1.0-beta.13",
+    "@ui-sdk/react": "^0.1.0-beta.13",
+    "jsqr": "^1.4.0",
+    "lucide-react": "^1.94.0",
+    "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "1.0.0",
+    "@cloudflare/workers-types": "5.20260823.1",
+    "@resvg/resvg-js": "^2.6.2",
+    "@tailwindcss/cli": "^4.3.5",
+    "@types/node": "^24.19.5",
+    "esbuild": "^0.27.0",
+    "playwright-core": "^1.58.0",
+    "png-to-ico": "^3.0.2",
+    "prettier": "^3.10.3",
+    "tailwindcss": "^4.3.5",
+    "typescript": "7.0.2",
+    "vitest": "4.1.11",
+    "wrangler": "4.125.0"
+  }
+}
