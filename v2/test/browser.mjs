@@ -17,6 +17,27 @@ try{
  await p.goto(base)
  await p.waitForSelector('#home:not([hidden])')
  await snap('home')
+ // Isolate both the success and permission-denied paths from the computer's clipboard.
+ await p.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{
+   writeText:async text=>{if(window.denyWrite)throw Error('denied');window.lastWrite=text}
+ }}))
+ await p.getByText('运营者能看到我的密码或消息吗？',{exact:true}).click()
+ await p.getByText('后台仍能看到',{exact:false}).waitFor()
+ await p.getByText('让 AI 核对 2.0 源码',{exact:true}).click()
+ const prompt=await p.locator('#plan-prompt').innerText()
+ for(const phrase of ['/tree/v2.0.0/v2','运营者','密码','恢复密钥','证据不足','无法验证','不要索取'])assert.ok(prompt.includes(phrase))
+ for(const [width,height] of [[390,844],[768,1024],[1440,900]]){
+   await p.setViewportSize({width,height})
+   await click('复制 2.0 源码核对提示词')
+   assert.equal(await p.evaluate(()=>window.lastWrite),prompt)
+   await expectNoOverflow()
+   await p.evaluate(()=>{window.lastWrite=null})
+ }
+ await p.evaluate(()=>{window.denyWrite=true})
+ await click('复制 2.0 源码核对提示词')
+ assert.equal(await p.evaluate(()=>window.getSelection().toString()),prompt)
+ await p.setViewportSize({width:1280,height:820})
+ console.log('PASS privacy and pinned source prompt, copy/fallback, 3 common widths')
  await p.goto(base+'/login')
  await p.waitForSelector('.choices')
  await snap('login')

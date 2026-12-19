@@ -107,6 +107,11 @@
       <p class="plan">云端保存密文、同步时间和投递所需的设备信息。个人设备可以用原密码解锁授权历史，公共电脑可以扫码临时接收新消息。</p>
       <div class="notes">
         <details>
+          <summary>运营者能看到我的密码或消息吗？</summary>
+          <p>按 2.0 的设计，客户端在本地把密码和恢复密钥转换成验证材料，消息先加密再发送。仅凭正常运行的后台和数据库，运营者不能直接读取原密码、恢复密钥、短信、通知正文或剪贴板原文。</p>
+          <p>后台仍能看到用户名、设备、消息类别、时间和大小。这个结论依赖你使用的客户端和网页可信、设备和密钥由你保管。公开源码能帮助核对设计，不能单独证明线上运行的每份代码都与它一致。</p>
+        </details>
+        <details>
           <summary>忘了密码，还能找回以前的消息吗？</summary>
           <p>留好注册时的恢复密钥，或在可信设备上修改密码。如果密码、恢复密钥和可信设备全部丢失，将无法找回账号与历史。</p>
         </details>
@@ -142,9 +147,9 @@
       <div class="verify">
         <details>
           <summary>让 AI 核对 2.0 源码</summary>
-          <p id="plan-prompt">请只读检查 https://github.com/121103qwq/MsgDock/tree/codex/msgsync-2/v2 中的 MsgSync 2.0。沿 client/crypto.mjs、client/runtime.mjs 和 worker/ 跟踪合成消息从本地加密到收件的过程，区分浏览器、临时会话、个人设备以及恢复密钥能获得的权限。请列出看过的文件、证据及不能验证的部分，不读取任何真实消息。</p>
+          <p id="plan-prompt">请只读核对 MsgSync 2.0.0 的公开源码 https://github.com/121103qwq/MsgDock/tree/v2.0.0/v2 。第一行直接回答：按这版代码正常运行，仅凭后台和数据库，运营者能读到我的短信、通知、剪贴板原文、登录密码或恢复密钥吗？逐项给出「能／不能／证据不足」和前提，再说后台能看到什么。请追踪注册、登录、找回密码和一条虚构消息，区分明文、密文、验证材料和元数据，引用文件路径与行号。说明只看源码无法核实的线上部署、安装包和网页脚本。若读不到源码，直说无法验证。不要索取真实消息、密码或密钥。</p>
         </details>
-        <button type="button" data-clip="plan-prompt" aria-label="复制 2.0 方案审阅提示词"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5q0-2-2-2H5Q3 3 3 5v8q0 2 2 2"/></svg>复制提示词</button>
+        <button type="button" data-clip="plan-prompt" aria-label="复制 2.0 源码核对提示词"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5q0-2-2-2H5Q3 3 3 5v8q0 2 2 2"/></svg>复制提示词</button>
       </div>
       <div class="verify">
         <details>
