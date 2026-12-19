@@ -9,6 +9,56 @@ const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
 const response = (data, status=200) => ({ok:status<400,status,json:async()=>data});
 const message = seq => ({seq,body:`test ${seq}`,sender:'synthetic',received_at:1});
 
+test('public homepage opens without a session, local storage, or inbox polling',()=>{
+  const app = {hidden:false};
+  const home = {hidden:true,querySelectorAll:()=>[],querySelector:()=>null};
+  // Any access to fetch, timers, cookies or storage here would fail in this VM.
+  vm.runInNewContext(script,{
+    location:{protocol:'https:',pathname:'/'},
+    document:{getElementById:id=>({app,home})[id]},
+  });
+  assert.equal(app.hidden,true);
+  assert.equal(home.hidden,false);
+  const landing = html.match(/<main id="home"[^>]*>([\s\S]*?)<\/main>/)[1];
+  assert.match(landing,/href="\/inbox"/);
+  assert.match(landing,/href="#downloads"/);
+  for(const [,id] of landing.matchAll(/(?:aria-controls|data-clip)="([^"]+)"/g)) {
+    assert.ok(landing.includes(`id="${id}"`),id);
+  }
+  assert.match(landing,/账号同步不提供端到端加密/);
+  assert.match(landing,/本地 HTTP 直连/);
+  assert.match(landing,/云端仅转发密文/);
+  assert.doesNotMatch(landing,/<img\b|<image\b/);
+});
+
+test('homepage copy writes the example once and simulated paste never reads clipboard data',async()=>{
+  const handlers={}, writes=[];
+  const sample={dataset:{clip:'sample-code'},focus(){},addEventListener:(event,fn)=>handlers[event]=fn};
+  const source={textContent:'482619',classList:{contains:()=>false},setAttribute(){}};
+  const controls={'#sample-code':source,kbd:{},'.sample span':{},'.demo-title span':{}};
+  const demo={dataset:{step:'copy'},querySelector:key=>controls[key]};
+  const home={
+    querySelector:key=>({'.demo':demo,'.sample':sample,'.home-feedback':{}})[key],
+    querySelectorAll:key=>key==='[data-clip]'?[sample]:[],
+  };
+  vm.runInNewContext(script,{
+    location:{protocol:'https:',pathname:'/'},clearTimeout(){},
+    matchMedia:()=>({matches:true}),
+    navigator:{platform:'Win32',clipboard:{writeText:async text=>writes.push(text)}},
+    document:{getElementById:key=>({app:{},home,'sample-code':source})[key]},
+  });
+  await handlers.click();
+  assert.equal(demo.dataset.step,'paste');
+  let prevented=false;
+  handlers.keydown({key:'v',ctrlKey:true,preventDefault:()=>{prevented=true;}});
+  assert.ok(prevented);
+  assert.equal(demo.dataset.step,'done');
+  await handlers.click();
+  assert.equal(demo.dataset.step,'copy');
+  assert.deepEqual(writes,['482619']);
+  assert.doesNotMatch(script,/clipboard\.read|clipboardData/);
+});
+
 test('download links match the Android build and label each platform version separately',()=>{
   const gradle=readFileSync(new URL('../app/build.gradle',import.meta.url),'utf8');
   const version=gradle.match(/versionName '([^']+)'/)[1];

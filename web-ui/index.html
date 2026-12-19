@@ -28,9 +28,367 @@
     .device { display:flex; align-items:center; justify-content:space-between; gap:1rem; } .device-name { font-weight:730; } .device-type { display:inline-block; margin-left:.4rem; border-radius:999px; background:var(--panel-muted); color:var(--muted); padding:.12rem .5rem; font-size:.74rem; }
     .settings { padding:1.25rem; display:grid; gap:.8rem; } .settings-row { display:flex; justify-content:space-between; gap:1rem; border-bottom:1px solid var(--line); padding:.7rem 0; } .settings-row:last-child { border:0; } .toast { position:fixed; right:1rem; bottom:1rem; z-index:5; max-width:min(360px,calc(100vw - 2rem)); border:1px solid var(--line); border-radius:10px; background:var(--panel); box-shadow:var(--shadow); padding:.8rem 1rem; }
     @media (max-width:620px) { .topbar { align-items:start; flex-direction:column; } .nav { width:100%; justify-content:space-between; } .summary { grid-template-columns:1fr; } .message { grid-template-columns:1fr; } .message-actions { justify-content:start; } .device { align-items:start; flex-direction:column; } }
+    /* The public page has its own palette. Account pages follow the system theme. */
+    #home:not([hidden]), #home:not([hidden]) ~ .downloads {
+      --ink:#1f2023; --soft:#ebe9e3; --accent:#27282a;
+      --text:var(--ink); --muted:#5d5d60; --line:#d7d5cf; --panel-muted:var(--soft);
+      color:var(--ink); background:#f5f4ef; color-scheme:light;
+    }
+    body:has(#home:not([hidden])) { background:#f5f4ef }
+    #home { font-family:"Segoe UI",system-ui,"Microsoft YaHei",sans-serif }
+    #home :is(button,a,summary):focus-visible { outline:2px solid var(--ink); outline-offset:5px }
+    #home button { border:0 }
+    #home :is(a,button) svg:not(.logotype svg),.demo-title svg { width:1.15em; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round }
+    .frame { width:min(86%,1140px); margin:auto }
+    .stage {
+      --bg:#f5f4ef; --fg:#1f2023; --tone:#626466; --west:#bbbcb8; --east:#d4c8b9; --key:#27282a; --onkey:#f8f8f6; --glass:#fffcf4;
+      --faint:color-mix(in srgb,var(--fg) 79%,var(--bg));
+      --edge:color-mix(in srgb,var(--fg) 12%,transparent);
+      --shadow:color-mix(in srgb,var(--key) 14%,#06142618);
+      isolation:isolate; position:relative; overflow:hidden; text-align:center; color:var(--fg);
+      min-height:clamp(690px,100svh,1120px); display:flex; flex-direction:column; align-items:center;
+      background:
+        radial-gradient(ellipse 44% 46% at 47% 63%,color-mix(in srgb,var(--bg) 15%,transparent),transparent),
+        radial-gradient(ellipse 48% 58% at 23% 83%,var(--west) -16%,transparent 93%),
+        radial-gradient(ellipse 47% 48% at 82% 72%,var(--east) -14%,transparent 94%),
+        radial-gradient(ellipse 54% 52% at 52% -18%,color-mix(in srgb,var(--west) 36%,transparent),transparent),
+        var(--bg);
+    }
+    .stage::before,.stage::after { content:""; position:absolute; inset:0; pointer-events:none; z-index:-1 }
+    .stage::before {
+      background:repeating-linear-gradient(90deg,transparent 0 calc(12.5% - 1px),var(--edge) calc(12.5% - 1px) 12.5%),
+        repeating-linear-gradient(transparent 0 109px,var(--edge) 109px 110px);
+      opacity:.43; mask-image:radial-gradient(ellipse 53% 74% at 50% 38%,black,transparent);
+    }
+    .stage::after {
+      background:conic-gradient(from 142deg at 50% -9%,transparent,#fff1 20deg,#fff3 37deg,#fff1 48deg,transparent 76deg);
+      mask-image:linear-gradient(black,transparent 66%);
+    }
+    .home-bar,.home-bar nav,.home-bar a,.hero-actions,.hero-actions a,.verify button,.sample,.demo-title,.more-info { display:flex; align-items:center }
+    .home-bar { height:86px; justify-content:space-between }
+    .stage a { color:inherit; gap:.45em; font-weight:500 }
+    .stage .logotype { font:650 22px/1 "Segoe UI",system-ui,sans-serif; letter-spacing:-.85px; gap:10px }
+    .logotype svg { width:31px }
+    .logotype path:first-child { fill:var(--tone) }
+    .logotype path:nth-child(2) { fill:var(--fg) }
+    .logotype path:last-child { fill:var(--bg) }
+    .home-bar nav { gap:36px; font-size:15px; color:var(--faint) }
+    .home-bar nav a { padding-block:9px }
+    .home-bar nav .entry { padding:8px 17px }
+    .home-bar nav a:hover,.stage .more-info:hover { color:var(--fg) }
+    .intro { position:relative; z-index:1; margin-top:auto; padding:clamp(42px,7svh,94px) 0 0 }
+    .intro h1 {
+      font:500 clamp(52px,5.9vw,94px)/1.25 "Songti SC","STSong","SimSun","Noto Serif CJK SC",serif;
+      letter-spacing:-.055em; margin-right:-.72em; color:var(--tone);
+    }
+    .intro h1 span { color:var(--fg) }
+    .intro p { font-size:clamp(16px,1.25vw,20px); color:var(--faint); margin:20px auto 0; line-height:1.8; text-wrap:balance }
+    .hero-actions { gap:15px; margin-top:32px; justify-content:center }
+    .hero-actions a { height:49px; justify-content:center; padding:0 23px; font-size:16px; gap:10px }
+    .home-bar nav .entry,.hero-actions a,#home .sample {
+      border-radius:99px; border:1px solid #fff7; color:var(--fg);
+      background:linear-gradient(155deg,#ffffff40,transparent 50%,#fff1),color-mix(in srgb,var(--glass) 35%,transparent);
+      -webkit-backdrop-filter:blur(14px) saturate(140%); backdrop-filter:blur(14px) saturate(140%);
+      box-shadow:inset 0 1px 1px #fffb,inset 0 -2px 4px var(--edge),0 4px 16px #11294c14,0 0 0 1px var(--edge);
+    }
+    .stage .open-inbox { color:var(--onkey); font-weight:600; background:linear-gradient(#fff2,transparent 64%),var(--key); border-color:transparent; box-shadow:inset 0 1px 1px #fff6,inset 0 -2px 3px #0002,0 4px 16px var(--shadow) }
+    .stage :is(.entry,.get-app):hover,#home .sample:hover { background-color:color-mix(in srgb,var(--glass) 66%,transparent) }
+    .stage .open-inbox:hover { filter:brightness(1.07) }
+    .flow { position:relative; width:100%; display:grid; place-items:center; margin:clamp(72px,11svh,136px) 0 clamp(70px,10svh,125px) }
+    .stream { position:absolute; width:min(100%,1960px); height:auto; pointer-events:none; overflow:visible }
+    .compact-stream { display:none }
+    .bloom { filter:blur(19px) }
+    .signal { stroke-dasharray:65 1500; stroke-linecap:round }
+    .incoming { font:500 18px "Segoe UI",sans-serif; letter-spacing:1px; fill:var(--fg) }
+    .incoming tspan { fill:var(--key) }
+    .outgoing { font:500 22px Consolas,monospace; letter-spacing:4px; fill:var(--onkey) }
+    .stream:not(.compact-stream) .incoming { clip-path:inset(-100% 50% -100% -100%) view-box }
+    .stream:not(.compact-stream) .outgoing { clip-path:inset(-100% -100% -100% 50%) view-box }
+    @media (prefers-reduced-motion:reduce) { .stream .repeat { display:none } }
+    @media (min-width:1961px) {
+      .stream { mask-image:linear-gradient(90deg,transparent,#000 9% 91%,transparent) }
+    }
+    .deck { position:relative; width:min(400px,83vw); perspective:960px }
+    .echo,.demo {
+      border:1px solid #fff7; border-radius:28px;
+      background:linear-gradient(137deg,#ffffff47,transparent 46%,#ffffff09 77%,#ffffff30),color-mix(in srgb,var(--glass) 51%,transparent);
+      -webkit-backdrop-filter:blur(22px) saturate(145%); backdrop-filter:blur(22px) saturate(145%);
+      box-shadow:inset 0 1.5px 1px #fffc,inset 0 -2px 6px var(--edge),inset 2px 0 4px #fff4,
+        0 22px 54px -14px #08112540,0 4px 13px #0811250d;
+    }
+    .echo { position:absolute; inset:14px 0; background-color:color-mix(in srgb,var(--glass) 19%,transparent); box-shadow:inset 0 1px 2px #fff9,inset 0 -3px 7px #ffffff24,0 13px 38px #08112519 }
+    .echo.before { transform:translateX(-19%) rotateY(21deg) rotateZ(-4deg) scale(.94) }
+    .echo.after { transform:translateX(19%) rotateY(-21deg) rotateZ(4deg) scale(.94) }
+    .demo { position:relative; padding:26px 29px 24px }
+    .demo::before {
+      content:""; position:absolute; inset:0; pointer-events:none; border-radius:inherit; padding:2px;
+      background:linear-gradient(124deg,white,transparent 26%,transparent 65%,#fffd 86%,transparent);
+      mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0); mask-composite:exclude;
+    }
+    @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+      .demo,.echo { background:var(--glass) }
+    }
+    .demo-title { gap:10px; font-size:16px; font-weight:500 }
+    .demo-title svg { width:21px; color:var(--fg) }
+    .demo-title small { margin-left:auto; font-size:13px; color:var(--faint) }
+    #sample-code { display:grid; grid-template-columns:repeat(6,1fr); gap:8px; margin:22px 0; user-select:all }
+    #sample-code.manual { display:block; font:32px/64px Consolas,monospace; letter-spacing:.2em }
+    #sample-code span {
+      border-radius:12px; font:500 33px/63px "Segoe UI",system-ui,sans-serif; font-variant-numeric:tabular-nums;
+      background:color-mix(in srgb,var(--glass) 42%,transparent); border:1px solid var(--edge);
+      box-shadow:0 1px 1px #ffffff78,inset 0 2px 5px #0910230c;
+    }
+    #home .sample { width:100%; height:43px; justify-content:center; gap:9px; font-weight:600 }
+    .sample kbd { font:13px "Segoe UI",sans-serif; color:var(--faint); border:1px solid var(--edge); border-radius:5px; padding:2px 5px }
+    .demo:not([data-step="copy"]) .copy-icon,.demo:not([data-step="paste"]) .paste-icon,.demo:not([data-step="done"]) .reset-icon { display:none }
+    [data-step="paste"] #sample-code span { color:transparent; user-select:none }
+    [data-step="paste"] #sample-code span:first-child { border-color:var(--key); background:linear-gradient(var(--key),var(--key)) center / 2px 50% no-repeat }
+    [data-step="done"] #sample-code span { color:var(--onkey); background:var(--key) }
+    .stage .more-info { color:var(--faint); margin-top:auto; margin-bottom:30px; padding:8px; font-size:14px; gap:8px }
+    .flow-pause { position:absolute; right:5%; bottom:30px; width:38px; height:38px; border-radius:50%; color:var(--faint); background:var(--edge); display:grid; place-items:center }
+    .flow-pause[aria-pressed="true"] .pause-bars,.flow-pause[aria-pressed="false"] .play-triangle { display:none }
+    @media (prefers-reduced-motion:reduce) { .flow-pause { display:none } }
+    .stage:has(.flow-pause[aria-pressed="true"]) :is(.signal,.bloom) { animation-play-state:paused }
+    .privacy { max-width:900px; padding:clamp(48px,7vw,110px) 0; text-align:center }
+    .privacy h2 { font-size:clamp(29px,3.4vw,46px); line-height:1.35; letter-spacing:-.04em; margin-bottom:16px }
+    .privacy p { color:var(--muted); font-size:17px; line-height:1.85 }
+    .routes { display:inline-flex; background:var(--soft); border-radius:30px; margin:34px auto 0; padding:5px }
+    .routes button { background:none; color:var(--muted); font-weight:600; min-width:120px; height:44px; border-radius:30px }
+    .routes button[aria-pressed=true] { background:var(--accent); color:#f8f8f6; box-shadow:0 3px 7px #24221e26 }
+    .explanation { margin:42px auto 20px }
+    .explanation h3 { margin:32px 0 10px; font-size:23px; letter-spacing:-.025em }
+    .explanation p { max-width:680px; margin:auto; text-align:left }
+    .route { display:flex; align-items:center; justify-content:center; gap:18px; color:var(--muted); font-weight:600 }
+    .route b { padding:10px 18px; color:var(--accent); border:1px solid #bab8b1; border-radius:14px }
+    .route i { height:1px; width:min(10vw,105px); background:repeating-linear-gradient(90deg,#858583 0 5px,transparent 5px 9px); position:relative }
+    .route i:after { content:""; position:absolute; right:0; top:-3px; width:6px; height:6px; border:solid #858583; border-width:1px 1px 0 0; transform:rotate(45deg) }
+    .privacy .important { font-size:16px; padding:16px 22px; text-align:left; margin:22px auto 36px; max-width:680px; border-left:3px solid #717270; background:var(--soft) }
+    .important strong { color:var(--ink) }
+    .verify { display:flex; align-items:start; justify-content:space-between; text-align:left; border-block:1px solid var(--line); padding:22px 0; gap:18px; max-width:680px; margin:auto }
+    .verify summary { font-size:18px; font-weight:600; cursor:pointer; line-height:42px }
+    .verify p { font-size:15px; overflow-wrap:anywhere; margin-top:8px; user-select:all }
+    .verify button { color:var(--accent); background:var(--soft); padding:0 18px; height:42px; border-radius:24px; gap:8px; flex-shrink:0; font-weight:600 }
+    .verify button:hover,.routes button[aria-pressed=false]:hover { background:#dedbd3 }
+    .home-feedback:not(:empty) { position:fixed; z-index:3; bottom:28px; left:50%; transform:translateX(-50%); background:#27282a; color:white; padding:12px 22px; width:max-content; max-width:90%; border-radius:22px }
+    #home:not([hidden]) ~ .downloads { max-width:940px; padding-block:48px 68px }
+    #home:not([hidden]) ~ .downloads h2 { font-size:24px }
+    #home:not([hidden]) ~ .downloads p { line-height:1.9; font-size:15px }
+    #home:not([hidden]) ~ .downloads .button { color:var(--accent) }
+    @media (prefers-reduced-motion:no-preference) {
+      @keyframes sweep { to { stroke-dashoffset:-1565 } }
+      @keyframes settle { from { transform:translateY(4px); opacity:.35 } }
+      @keyframes breathe { 50% { opacity:.5 } }
+      .signal { animation:sweep 7s linear infinite }
+      .bloom { animation:breathe 5s ease-in-out infinite }
+      .stage a,.sample { transition:background-color .2s,transform .2s,color .2s }
+      .hero-actions a:hover { transform:translateY(-2px) }
+      .hero-actions a:active,.sample:active { transform:scale(.98) }
+      [data-step="copy"] #sample-code span,[data-step="done"] #sample-code span { animation:settle .35s ease-out backwards }
+      #sample-code span:nth-child(2) { animation-delay:50ms }
+      #sample-code span:nth-child(3) { animation-delay:100ms }
+      #sample-code span:nth-child(4) { animation-delay:150ms }
+      #sample-code span:nth-child(5) { animation-delay:200ms }
+      #sample-code span:nth-child(6) { animation-delay:250ms }
+    }
+    @media (min-width:921px) and (max-height:800px) {
+      .home-bar { height:72px }
+      .intro { padding-top:36px }
+      .intro h1 { font-size:clamp(54px,5.4vw,74px) }
+      .intro p { margin-top:14px }
+      .hero-actions { margin-top:25px }
+      .flow { margin:64px 0 44px }
+      .stage .more-info { margin-bottom:16px }
+    }
+    @media (max-width:1150px) {
+      .deck { width:min(350px,80vw) }
+      .demo { padding:22px }
+      .echo.before { transform:translateX(-13%) rotateY(16deg) rotateZ(-4deg) scale(.95) }
+      .echo.after { transform:translateX(13%) rotateY(-16deg) rotateZ(4deg) scale(.95) }
+      .outgoing { letter-spacing:1px }
+      .frame { width:90% }
+    }
+    @media (max-width:920px) {
+      .flow { margin:30px 0 15px; min-height:380px }
+      .stream { display:none }
+      .compact-stream { display:block; width:420px }
+      .compact-stream .incoming { font-size:14px; letter-spacing:.25px }
+      .compact-stream .outgoing { font-size:18px; letter-spacing:2px }
+      .intro { padding-top:30px }
+      .home-bar { height:70px }
+    }
+    @media (max-width:740px) {
+      .home-bar { height:72px }
+      .home-bar nav { gap:18px; font-size:14px }
+      .home-bar nav .repo-link { display:none }
+      .home-bar nav .entry { padding:7px 12px }
+      .stage .logotype { font-size:19px; gap:6px }
+      .logotype svg { width:26px }
+      .intro h1 { font-size:clamp(36px,9vw,55px) }
+      .intro h1 span { display:block }
+      .intro p { width:95vw; font-size:15px; margin-top:15px }
+      .intro p span { display:block }
+      .hero-actions { margin-top:23px; gap:12px }
+      .hero-actions a { padding:0 17px; font-size:15px; height:45px; gap:7px }
+      .flow { margin:16px 0 6px }
+      .demo { padding:20px }
+      .demo-title { font-size:15px }
+      #sample-code { gap:5px; margin:18px 0 }
+      #sample-code span { font-size:26px; line-height:52px; border-radius:8px }
+      .echo.before { transform:translateX(-12%) rotateY(17deg) rotateZ(-5deg) scale(.96) }
+      .echo.after { transform:translateX(12%) rotateY(-17deg) rotateZ(5deg) scale(.96) }
+      .stage .more-info { margin-bottom:16px }
+      .privacy p { font-size:15px }
+      .routes button { min-width:clamp(80px,26vw,116px); font-size:14px }
+      .explanation { margin-top:32px }
+      .explanation h3 { font-size:19px }
+      .route { gap:8px; font-size:13px }
+      .route b { padding:9px; border-radius:11px }
+      .route i { flex:1; max-width:65px }
+      .privacy .important { font-size:15px; padding:14px 16px }
+      .verify { flex-direction:column; gap:12px }
+    }
+    @media (max-width:415px) {
+      .home-bar nav a[href="#privacy"] { display:none }
+      .hero-actions a { padding:0 13px; font-size:14px }
+      .intro p { font-size:14px }
+      .demo { padding:17px }
+      .intro h1 { font-size:clamp(43px,12vw,50px) }
+      .compact-stream .incoming { font-size:13px }
+    }
+    @media (max-width:740px) and (max-height:760px) {
+      .intro { padding-top:10px }
+      .home-bar { height:60px }
+      .intro h1 { font-size:40px }
+      .flow { margin-block:6px; min-height:358px }
+    }
   </style>
 </head>
 <body>
+  <main id="home" hidden>
+    <section class="stage" aria-labelledby="slogan">
+      <header class="home-bar frame">
+        <a class="logotype" href="/" aria-label="MessageDock 首页">
+          <svg viewBox="0 0 36 36" aria-hidden="true">
+            <path fill="#8eacff" d="M4 3h28a2 2 0 0 1 1.6 3.2L18 27 2.4 6.2A2 2 0 0 1 4 3"/>
+            <path fill="#f5f8ff" d="M2 5a2 2 0 0 1 2.9-1.8L18 12 31.1 3.2A2 2 0 0 1 34 5v18a5 5 0 0 1-5 5H13l-8 6v-6.4A5 5 0 0 1 2 23Z"/>
+            <path d="m2 5 16 12L34 5v4L18 21 2 9" fill="#18233f"/>
+          </svg>MessageDock
+        </a>
+        <nav aria-label="首页导航">
+          <a href="#privacy">同步与隐私</a>
+          <a class="repo-link" href="https://github.com/121103qwq/MsgDock">GitHub <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+          <a class="entry" href="/inbox">收件箱 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
+        </nav>
+      </header>
+      <div class="intro">
+        <h1 id="slogan">手机收码，<span>电脑粘贴。</span></h1>
+        <p>将 Android 短信同步到 Windows 和网页，<span>在电脑上直接复制验证码。</span></p>
+        <div class="hero-actions">
+          <a class="open-inbox" href="/inbox"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13 6 4h12l3 9v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 13h5l2 3h4l2-3h5"/></svg>打开收件箱</a>
+          <a class="get-app" href="#downloads"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg>下载客户端</a>
+        </div>
+      </div>
+      <div class="flow">
+        <svg class="stream" viewBox="0 0 1440 420" aria-hidden="true">
+          <defs>
+            <linearGradient id="ribbon">
+              <stop style="stop-color:var(--west)"/><stop offset=".5" style="stop-color:var(--key)"/>
+              <stop offset="1" style="stop-color:var(--east)"/>
+            </linearGradient>
+            <linearGradient id="strip">
+              <stop style="stop-color:var(--glass)"/><stop offset=".44" style="stop-color:var(--glass)"/>
+              <stop offset=".56" style="stop-color:var(--key)"/><stop offset="1" style="stop-color:var(--key)"/>
+            </linearGradient>
+            <path id="wave" d="M-80 84 C200 80 275 360 535 238 S790 148 953 205 S1270 291 1520 45"/>
+            <path id="undercurrent" d="M-80 38 C140 68 285 427 535 232 S820 176 952 211 S1245 374 1520 4"/>
+            <path id="overcurrent" d="M-80 146 C180 75 260 333 535 241 S802 106 953 200 S1280 212 1520 100"/>
+          </defs>
+          <g fill="none" stroke="url(#ribbon)">
+            <use href="#undercurrent" opacity=".48"/><use href="#overcurrent" opacity=".75"/>
+            <use href="#wave" stroke-width="48" opacity=".36" class="bloom"/>
+            <use href="#wave" stroke-width="42" opacity=".22"/>
+            <use href="#wave" stroke-width="40" stroke="url(#strip)" opacity=".95"/>
+            <use href="#wave" class="signal" stroke-width="2" transform="translate(0 -20)"/>
+            <use href="#wave" class="signal" stroke-width="1.5" transform="translate(0 20)"/>
+          </g>
+          <text dy="6" class="incoming"><textPath href="#wave" startOffset="7%">【云笺】登录验证码为 <tspan fill="white">482619</tspan>，5 分钟内有效。</textPath></text>
+          <text dy="7" class="outgoing"><textPath href="#wave" startOffset="72%">4 8 2 6 1 9 │</textPath></text>
+        </svg>
+        <svg class="stream compact-stream" viewBox="0 0 420 380" aria-hidden="true">
+          <defs>
+            <path id="in-curve" d="M-280 5C-110 10 -24 66 100 57S283 22 335 70Q368 112 271 185"/>
+            <path id="out-curve" d="M133 210Q34 291 129 323C235 358 333 333 431 318S610 311 700 361"/>
+          </defs>
+          <g fill="none" stroke-width="31">
+            <use href="#in-curve" style="stroke:var(--edge)" stroke-width="33"/>
+            <use href="#in-curve" style="stroke:var(--glass)"/>
+            <use href="#out-curve" style="stroke:var(--east)" opacity=".6" class="bloom"/>
+            <use href="#out-curve" style="stroke:var(--key)"/>
+          </g>
+          <text dy="5" class="incoming"><textPath href="#in-curve" startOffset="48%">【云笺】验证码 <tspan fill="white">482619</tspan>，5 分钟内有效。</textPath></text>
+          <text dy="6" class="outgoing"><textPath href="#out-curve" startOffset="24%">4 8 2 6 1 9 │</textPath></text>
+        </svg>
+        <div class="deck">
+          <div class="echo before" aria-hidden="true"></div>
+          <div class="echo after" aria-hidden="true"></div>
+          <div class="demo" role="group" aria-label="短信验证码交互示例" data-step="copy">
+            <div class="demo-title">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4h-8l-6 4v-4.5A4 4 0 0 1 2 15V7a4 4 0 0 1 4-4Z"/><path d="M7 9h10m-10 4h6"/></svg>
+              <span aria-live="polite">短信验证码</span><small>示例</small>
+            </div>
+            <div id="sample-code" role="img" aria-label="示例验证码 482619"><span>4</span><span>8</span><span>2</span><span>6</span><span>1</span><span>9</span></div>
+            <button class="sample" type="button" data-clip="sample-code">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <g class="copy-icon"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5q0-2-2-2H5Q3 3 3 5v8q0 2 2 2"/></g>
+                <path class="paste-icon" d="M8 5H5v16h14V5h-3M8 3h8v5H8zM9 14h6m-3-3v6"/>
+                <path class="reset-icon" d="M4 11a8 8 0 1 1 2 7M4 5v6h6"/>
+              </svg>
+              <span>复制验证码</span><kbd hidden>Ctrl + V</kbd>
+            </button>
+          </div>
+        </div>
+      </div>
+      <a class="more-info" href="#privacy">了解同步与隐私 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></a>
+      <button class="flow-pause" type="button" aria-label="暂停流动" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause-bars" d="M8 5v14M16 5v14"/><path class="play-triangle" d="M6 4v16l13-8Z"/></svg>
+      </button>
+    </section>
+    <section class="privacy frame" id="privacy" aria-labelledby="question">
+      <h2 id="question">谁能看到我的短信？</h2>
+      <p>这取决于你在发送手机上启用了哪些同步方式。三种方式可以同时运行。</p>
+      <div class="routes" role="group" aria-label="查看不同同步方式的数据流向">
+        <button aria-pressed="true" aria-controls="account-path">账号同步</button>
+        <button aria-pressed="false" aria-controls="pair-path">云配对</button>
+        <button aria-pressed="false" aria-controls="lan-path">局域网</button>
+      </div>
+      <div class="explanation" aria-live="polite">
+        <article id="account-path">
+          <div class="route"><span>发送手机</span><i></i><b>云端可读</b><i></i><span>网页或客户端</span></div>
+          <h3>网页能看历史，服务器也能读到正文。</h3>
+          <p>发送手机登录账号后，短信通过 HTTPS 加密传输。服务器收到后将可读正文保存在 Cloudflare D1 数据库，供同账号设备查询。账号同步不提供端到端加密。</p>
+        </article>
+        <article id="pair-path" hidden>
+          <div class="route"><span>发送手机</span><i></i><b>云端仅转发密文</b><i></i><span>配对设备</span></div>
+          <h3>手机先加密，配对设备再解密。</h3>
+          <p>这条路径使用端到端加密。手机用 AES-256-GCM 加密短信，云端中继保存密文和投递所需的信息，无法直接读取正文。6 位码只用于配对。配对消息不会通过这条路径进入网页收件箱。</p>
+        </article>
+        <article id="lan-path" hidden>
+          <div class="route"><span>发送手机</span><i></i><b>本地 HTTP 直连</b><i></i><span>局域网设备</span></div>
+          <h3>短信直接发给接收端，传输未加密。</h3>
+          <p>手机通过本地网络把短信发给指定设备，这条路径不经过云端。配对码用于核对请求，不能隐藏短信内容。请只在可信的局域网中使用。</p>
+        </article>
+      </div>
+      <p class="important"><strong>只想让配对设备收到短信？</strong>请在发送手机上退出账号。即使已经开启云配对，登录账号仍会另外上传一份可读正文。</p>
+      <div class="verify">
+        <details>
+          <summary>让 AI Agent 帮我核对源码</summary>
+          <p id="agent-prompt">请只读查看 MsgDock 的公开源码 https://github.com/121103qwq/MsgDock/tree/v0.7.7 ，注明实际查阅的版本。请从 Android 的 Forwarder.java 追踪一条短信经账号同步、云配对、局域网三条路径到达接收端的过程，对照 CloudRelay.java、cloudflare/src/account.ts 和 cloudflare/src/index.ts，分别说明谁能读取正文、服务器保存什么、哪条路径使用端到端加密，以及在发送手机登录账号的同时开启云配对是否还会上传可读正文。请用日常语言回答，附文件路径和行号。区分源码行为和线上部署，无法确认的地方请标明。无需登录、访问真实短信或提供任何密钥。</p>
+        </details>
+        <button type="button" data-clip="agent-prompt"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5q0-2-2-2H5Q3 3 3 5v8q0 2 2 2"/></svg>复制提示词</button>
+      </div>
+    </section>
+    <div class="home-feedback" role="status"></div>
+  </main>
   <div id="app" class="app"><div class="auth-wrap"><div class="muted">正在连接 MsgDock…</div></div></div>
   <footer id="downloads" class="downloads" aria-labelledby="downloads-title">
     <h2 id="downloads-title">下载 MsgDock <span class="muted">预览版</span></h2>
@@ -49,6 +407,155 @@
         return;
       }
       const app = document.getElementById('app');
+      function showHome() {
+        const home = document.getElementById('home');
+        app.hidden = true;
+        home.hidden = false;
+        document.title = 'MessageDock · 在电脑上收手机短信';
+        const routes = home.querySelectorAll('.routes button');
+        for (const button of routes) {
+          button.addEventListener('click', () => {
+            for (const route of routes) {
+              route.setAttribute('aria-pressed', String(route === button));
+              document.getElementById(route.getAttribute('aria-controls')).hidden = route !== button;
+            }
+          });
+        }
+
+        // Duplicate each phrase at a fixed pitch, then travel exactly one pitch per loop.
+        // Native SVG keeps the glyphs on the curve and can pause away from the viewport.
+        function startFlow() {
+          const pause = home.querySelector('.flow-pause');
+          const streams = home.querySelectorAll('.stream');
+          const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+          const narrow = matchMedia('(max-width:920px)');
+          let visible = true;
+          function syncMotion() {
+            for (const svg of streams) {
+              const running = visible && !document.hidden && !reduced.matches &&
+                pause.getAttribute('aria-pressed') !== 'true' &&
+                svg.classList.contains('compact-stream') === narrow.matches;
+              if (running) svg.unpauseAnimations();
+              else svg.pauseAnimations();
+              if (reduced.matches) svg.setCurrentTime(0);
+            }
+          }
+          for (const svg of streams) {
+            const compact = svg.classList.contains('compact-stream');
+            for (const text of svg.querySelectorAll('text')) {
+              const incoming = text.classList.contains('incoming');
+              const pitch = compact ? (incoming ? 44 : 32) : (incoming ? 25 : 17);
+              const original = text.querySelector('textPath');
+              const origin = parseFloat(original.getAttribute('startOffset'));
+              const phrase = text.cloneNode(true);
+              // Also cover the far edge when the original phrase is leaving the frame.
+              for (let n=-2; n<=2; n++) {
+                const offset=origin+n*pitch;
+                if (offset>100 || offset+2*pitch<0) continue;
+                const line = n===0 ? text : phrase.cloneNode(true);
+                if (line!==text) {
+                  line.classList.add('repeat');
+                  svg.appendChild(line);
+                }
+                const path = line.querySelector('textPath');
+                const animation = document.createElementNS('http://www.w3.org/2000/svg','animate');
+                animation.setAttribute('attributeName','startOffset');
+                animation.setAttribute('from',offset+'%');
+                animation.setAttribute('to',(offset+pitch)+'%');
+                animation.setAttribute('dur',incoming?'7s':'5s');
+                animation.setAttribute('repeatCount','indefinite');
+                path.appendChild(animation);
+              }
+            }
+          }
+          pause.addEventListener('click',()=>{
+            const paused = pause.getAttribute('aria-pressed')!=='true';
+            pause.setAttribute('aria-pressed',String(paused));
+            pause.setAttribute('aria-label',paused?'继续流动':'暂停流动');
+            syncMotion();
+          });
+          reduced.addEventListener('change',syncMotion);
+          narrow.addEventListener('change',syncMotion);
+          document.addEventListener('visibilitychange',syncMotion);
+          new IntersectionObserver(([entry])=>{ visible=entry.isIntersecting; syncMotion(); }).observe(home.querySelector('.flow'));
+          syncMotion();
+        }
+        // The demo never reads clipboard contents or listens outside its button.
+        const demo = home.querySelector('.demo');
+        function demoStep(step) {
+          demo.dataset.step = step;
+          const pasting = step === 'paste';
+          demo.querySelector('.demo-title span').textContent =
+            pasting ? '已复制，试试粘贴' : step === 'done' ? '已粘贴示例验证码' : '短信验证码';
+          demo.querySelector('.sample span').textContent =
+            pasting ? '模拟粘贴' : step === 'done' ? '再试一次' : '复制验证码';
+          demo.querySelector('kbd').hidden = !pasting;
+          demo.querySelector('#sample-code').setAttribute('aria-hidden',String(pasting));
+        }
+        const sample = home.querySelector('.sample');
+        if (sample) {
+          if (home.querySelector('.flow-pause')) startFlow();
+          if (/Mac/.test(navigator.platform)) sample.querySelector('kbd').textContent = '⌘ + V';
+          sample.addEventListener('keydown',event=>{
+            if (demo.dataset.step==='paste' && (event.ctrlKey || event.metaKey) && event.key.toLowerCase()==='v') {
+              event.preventDefault();
+              demoStep('done');
+            }
+          });
+        }
+
+        let hideFeedback;
+        const feedback = home.querySelector('.home-feedback');
+        function announce(text) {
+          clearTimeout(hideFeedback);
+          feedback.textContent = text;
+          hideFeedback = setTimeout(() => { feedback.textContent = ''; }, 2800);
+        }
+        for (const button of home.querySelectorAll('[data-clip]')) {
+          button.addEventListener('click', async () => {
+            const source = document.getElementById(button.dataset.clip);
+            if (button === sample && demo.dataset.step !== 'copy') {
+              demoStep(demo.dataset.step === 'paste' ? 'done' : 'copy');
+              return;
+            }
+            try {
+              await navigator.clipboard.writeText(source.textContent.trim());
+              if (button === sample) {
+                clearTimeout(hideFeedback);
+                feedback.textContent = '';
+                if (source.classList.contains('manual')) {
+                  source.classList.remove('manual');
+                  source.replaceChildren(...Array.from(source.textContent, digit => {
+                    const cell = document.createElement('span');
+                    cell.textContent = digit;
+                    return cell;
+                  }));
+                }
+                demoStep('paste');
+                button.focus({preventScroll:true});
+              } else {
+                announce('已复制提示词，可粘贴给 AI Agent');
+              }
+            } catch {
+              const details = source.closest('details');
+              if (details) details.open = true;
+              if (button === sample) {
+                // Copying six separate grid cells manually can introduce line breaks.
+                source.textContent = source.textContent.trim();
+                source.classList.add('manual');
+              }
+              window.getSelection().selectAllChildren(source);
+              announce('无法自动复制，请手动复制选中的内容');
+            }
+          });
+        }
+      }
+
+      // Keep the public page independent of session checks and inbox polling.
+      if (location.pathname === '/') {
+        showHome();
+        return;
+      }
       const PAGE_SIZE = 100;
       const MAX_LOCAL_MESSAGES = 200;
       const state = { user:null, messages:[], devices:[], lastSeq:0, resumeCursor:0, pollTimer:null, busy:false, retryDelay:3000 };
@@ -199,7 +706,7 @@
         if(event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey) return;
         const link=event.target.closest('a[href]'); if(!link||link.target||link.hasAttribute('download')) return;
         const url=new URL(link.href,location.href);
-        if(url.origin===location.origin&&['/','/login','/register','/inbox','/devices','/settings'].includes(url.pathname)&&!url.search&&!url.hash) {
+        if(url.origin===location.origin&&['/login','/register','/inbox','/devices','/settings'].includes(url.pathname)&&!url.search&&!url.hash) {
           event.preventDefault(); navigate(url.pathname);
         }
       });
