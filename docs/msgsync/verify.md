@@ -32,6 +32,16 @@
 
 从 [2.0.1 源码归档](https://github.com/121103qwq/MsgDock/archive/refs/tags/v2.0.1.zip) 和 [同版本发布页](https://github.com/121103qwq/MsgDock/releases/tag/v2.0.1) 获取来源。下载 APK、EXE 和 SHA-256 清单，保留原名，放到解压后项目根目录的 `downloads`。发布页和归档使用同一个标签，验证时请记录对应的提交。请用可信来源复核签名证书和摘要。
 
+### 2.0.1 的重建结果
+
+2026 年 12 月 20 日，发布后从 GitHub 重新下载源码归档。核对 149 个文件与公开提交 [f089459](https://github.com/121103qwq/MsgDock/commit/f089459eb1afde087e458f3980093dfa65f639be) 一致。在独立目录构建，再与从官网重新下载的文件比较。
+
+| 对象 | 检查结果 |
+| --- | --- |
+| Windows | 79,023,021 字节完全匹配。SHA-256 为 `316c17fbb490238d5b18115d80403e4f42b580e9e236d2478fbcdedd6bd71506` |
+| Android | 正式 APK 为 383,842 字节。与无签名重建包逐一核对，全部 33 个条目名称和解压内容一致。正式包 SHA-256 为 `772af595c4e9bef9a971a410d7702e79dfe1d7c4c81f6d51cc3e29de74a7e706`，签名证书独立核验通过 |
+| 网页 | 9 个构建文件逐字节一致。线上核对了 HTML、三个 JS、两个 CSS、图标和许可文件。`_headers` 为构建配置。没有据此证明运行中的后台二进制与源码完全一致 |
+
 ### 复现方式
 
 构建环境为 PowerShell 7.2 或以上、Node 24.19.0、npm 11.17.0、.NET SDK 8.0.423、JDK 21.0.4、Android SDK 36、Build Tools 36.0.0 和仓库内的 Gradle 8.14.3。在独立短路径中解压源码，检查依赖和脚本，在同时包含 `v2` 目录和 `gradlew.bat` 的项目根目录运行。无需签名私钥、部署密钥或 MsgSync 账号。项目构建时会统一网页文本的换行格式。
