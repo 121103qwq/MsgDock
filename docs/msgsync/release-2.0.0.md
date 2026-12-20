@@ -2,7 +2,7 @@
 
 手机收到短信，电脑上点一下复制验证码。备用机的取书提醒和电脑的日程通知也能按来源汇到一起。
 
-[官网与下载](https://msgsync.top/) · [网页版](https://msgsync.top/inbox) · [使用指南](https://msgsync.top/guide) · [隐私说明](https://github.com/121103qwq/MsgDock/blob/v2.0.0/docs/msgsync/privacy.md) · [测试与限制](https://github.com/121103qwq/MsgDock/blob/v2.0.0/docs/msgsync/validation.md)
+[官网与下载](https://msgsync.top/) · [网页版](https://msgsync.top/inbox) · [使用指南](https://msgsync.top/guide) · [隐私说明](https://msgsync.top/privacy) · [测试与限制](https://github.com/121103qwq/MsgDock/blob/v2.0.0/docs/msgsync/validation.md)
 
 ## 从两台设备开始
 

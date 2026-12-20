@@ -1,16 +1,23 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
+import {transform} from 'esbuild'
 const read=path=>readFile(new URL(path,import.meta.url),'utf8')
 
 // Check raw source as well as visible text: a collapsed FAQ and its hidden
 // routes once gave people a second, incompatible answer on the same page.
 test('public surfaces describe only the current MsgSync service',async()=>{
- const files=['home.html','home.mjs','downloads.html','guide.jsx','auth.jsx','panels.jsx']
+ const files=['home.html','home.mjs','downloads.html','guide.jsx','auth.jsx','panels.jsx','inbox.jsx','ui.jsx']
  for(const name of files){
   const body=await read('../client/'+name)
   const copy=body.replaceAll('https://github.com/121103qwq/MsgDock/','')
   assert.doesNotMatch(copy,/MsgDock|旧站|旧版|msgdock\.dpdns|云配对|账号同步不提供|可读正文|云端可读|传输未加密|三种同步方式|v0\.7\.\d|agent-prompt|account-path|pair-path|lan-path/i,name)
+ }
+})
+test('public and app styles compile without a discarded selector or declaration',async()=>{
+ for(const name of ['home.css','app.css']){
+  const {warnings}=await transform(await read('../client/'+name),{loader:'css',logLevel:'silent'})
+  assert.deepEqual(warnings.map(w=>w.text),[],name)
  }
 })
 test('one audit prompt and all downloads point at the same published source version',async()=>{

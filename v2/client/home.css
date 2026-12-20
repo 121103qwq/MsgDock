@@ -31,7 +31,8 @@
     h1,h2,h3,p { margin:0 }
     .muted,.form-note,.device-meta,.message-time,.source { color:var(--muted) }
     .icon { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round; flex:none }
-    /* Optical edges and pointer highlights are shared by public and account controls. */
+    /* One glass surface per public action. */
+    .button,.mini-button,.home-bar .entry,.hero-actions a,.sample,.flow-pause,.verify button {
       display:inline-flex; align-items:center; justify-content:center; gap:8px; border:0; border-radius:999px;
       color:var(--fg); background:var(--control);
       box-shadow:inset 0 1px 1px var(--shine),inset 0 -1px 1px var(--rim),inset 0 -2px 5px #0000000d,
@@ -49,6 +50,7 @@
     }
     .button { padding:0 19px; min-height:44px; font-weight:550 }
     .mini-button { min-height:36px; font-size:14px; padding:0 14px; white-space:nowrap }
+    .primary,.stage .open-inbox,.toast,.home-feedback:not(:empty) {
       color:var(--onkey); background:linear-gradient(178deg,#fff3,transparent 62%),var(--key);
       box-shadow:inset 0 1.5px 1px #fff6,inset 0 -2px 3px #0002,0 0 0 1px var(--line),0 5px 15px -3px var(--shade);
     }
@@ -72,9 +74,6 @@
     .topbar,.main { width:min(90%,1060px); margin:auto }
     .topbar { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; padding:28px 0; gap:16px }
     .brand { display:inline-flex; align-items:center; gap:9px; justify-self:start; font:650 22px/1 "Segoe UI",system-ui,sans-serif; letter-spacing:-.85px }
-    .nav { width:306px }
-    @media (prefers-color-scheme:dark) {
-    }
     .logout { justify-self:end; font-size:14px; min-height:40px }
     .page-head,.device,.settings-row,.message-actions,.dialog-actions { display:flex; align-items:center; justify-content:space-between; gap:16px }
     .page-head { margin:clamp(30px,6vh,78px) 4px 28px }
@@ -335,6 +334,7 @@
     .verify p { font-size:15px; overflow-wrap:anywhere; margin-top:8px; user-select:all }
     .verify button { padding:0 18px; height:42px; flex-shrink:0; font-weight:550 }
     @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+      .panel { background:var(--glass) }
     }
     @media (prefers-reduced-motion:no-preference) {
       @keyframes sweep { to { stroke-dashoffset:-1565 } }
