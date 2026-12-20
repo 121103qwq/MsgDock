@@ -20,6 +20,6 @@ Android「超级省电」适合长时间待机、只需转发消息的手机。�
 | `MsgSync-Windows-v2.0.0.exe` | Windows 10 2004 或以上，x64，需要 WebView2。便携单文件，未做 Authenticode 签名 |
 | `SHA256SUMS-v2.0.0.txt` | 下载后用 PowerShell 的 `Get-FileHash -Algorithm SHA256` 对照两个文件的摘要 |
 
-2.0 使用独立账号及端到端加密的消息通道。旧版 [MsgDock](https://msgdock.dpdns.org/) 仍可使用，原有账号、配对和历史不会自动迁移。请勿把旧版账号同步当作端到端加密。
+MsgSync 2.0 在发送端加密消息，由获准的设备解密。网页密码登录仅能查看授权范围内的短信历史。
 
 Android 在独立模拟器上测试，Windows 使用隔离客户端和合成系统输入。已通过真实线上服务收发虚构消息。尚未验收实体手机、厂商后台策略和实际续航。反馈时请隐藏私人消息、验证码、登录二维码与密钥。

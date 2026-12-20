@@ -32,7 +32,6 @@
     .muted,.form-note,.device-meta,.message-time,.source { color:var(--muted) }
     .icon { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round; flex:none }
     /* Optical edges and pointer highlights are shared by public and account controls. */
-    .button,.mini-button,.nav,.routes,.home-bar .entry,.hero-actions a,.sample,.flow-pause,.verify button,.route b {
       display:inline-flex; align-items:center; justify-content:center; gap:8px; border:0; border-radius:999px;
       color:var(--fg); background:var(--control);
       box-shadow:inset 0 1px 1px var(--shine),inset 0 -1px 1px var(--rim),inset 0 -2px 5px #0000000d,
@@ -50,25 +49,12 @@
     }
     .button { padding:0 19px; min-height:44px; font-weight:550 }
     .mini-button { min-height:36px; font-size:14px; padding:0 14px; white-space:nowrap }
-    .primary,.stage .open-inbox,:is(.nav,.routes)::before,.toast,.home-feedback:not(:empty) {
       color:var(--onkey); background:linear-gradient(178deg,#fff3,transparent 62%),var(--key);
       box-shadow:inset 0 1.5px 1px #fff6,inset 0 -2px 3px #0002,0 0 0 1px var(--line),0 5px 15px -3px var(--shade);
     }
     .danger,.error { color:var(--danger) }
     .button:disabled { cursor:wait; opacity:.6 }
-    .nav,.routes { position:relative; padding:5px; gap:0; isolation:isolate }
-    :is(.nav,.routes)::before {
-      content:""; position:absolute; inset:5px auto 5px 5px; width:calc((100% - 10px) / 3);
-      border-radius:inherit; z-index:-1; pointer-events:none;
-    }
-    :is(.nav,.routes):has(:nth-child(2):is([aria-current],[aria-pressed=true]))::before { transform:translateX(100%) }
-    :is(.nav,.routes):has(:nth-child(3):is([aria-current],[aria-pressed=true]))::before { transform:translateX(200%) }
-    .nav a,.routes button { flex:1; background:none; color:var(--muted); font-weight:550; border-radius:99px; white-space:nowrap; text-align:center; line-height:40px }
-    .nav a:not([aria-current]):hover,.routes button[aria-pressed=false]:hover { color:var(--fg); background:var(--soft) }
-    .nav a[aria-current],.routes button[aria-pressed=true] { color:var(--onkey) }
     @media (prefers-reduced-motion:no-preference) {
-      :is(.nav,.routes)::before { transition:transform var(--spring) }
-      .nav a,.routes button { transition:color .18s }
       .button,.mini-button,.flow-pause,.verify button,.sample,.hero-actions a,.entry { transition:scale var(--spring) }
       :is(.button,.mini-button,.flow-pause,.verify button,.sample,.hero-actions a,.entry):active { scale:.955 }
     }
@@ -88,8 +74,6 @@
     .brand { display:inline-flex; align-items:center; gap:9px; justify-self:start; font:650 22px/1 "Segoe UI",system-ui,sans-serif; letter-spacing:-.85px }
     .nav { width:306px }
     @media (prefers-color-scheme:dark) {
-      :is(.nav,.routes)::before { background:linear-gradient(#444,#303030); box-shadow:inset 0 1px 1px #fff4,0 2px 6px #0005 }
-      .nav a[aria-current],.routes button[aria-pressed=true] { color:#fff }
     }
     .logout { justify-self:end; font-size:14px; min-height:40px }
     .page-head,.device,.settings-row,.message-actions,.dialog-actions { display:flex; align-items:center; justify-content:space-between; gap:16px }
@@ -343,19 +327,6 @@
       box-shadow:inset 0 1px 1px var(--shine),inset 0 -1px 3px var(--line),0 0 0 1px var(--line),0 3px 9px var(--line); font:20px/1 "Segoe UI",sans-serif }
     .notes details[open] summary::after { content:"−" }
     .notes p { font-size:16px; margin:4px auto 15px }
-    .current { text-align:center }
-    .current summary { text-align:left }
-    .routes { margin:14px auto 0 }
-    .routes button { min-width:120px; height:44px }
-    .explanation { margin:42px auto 20px }
-    .explanation h3 { margin:32px 0 10px; font-size:23px; letter-spacing:-.025em }
-    .explanation p { max-width:680px; margin:auto; text-align:left }
-    .route { display:flex; align-items:center; justify-content:center; gap:18px; color:var(--muted); font-weight:600 }
-    .route b { padding:10px 18px; color:var(--accent); border-radius:14px }
-    .route i { height:1px; width:min(10vw,105px); background:repeating-linear-gradient(90deg,#888 0 5px,transparent 5px 9px); position:relative }
-    .route i:after { content:""; position:absolute; right:0; top:-3px; width:6px; height:6px; border:solid #888; border-width:1px 1px 0 0; transform:rotate(45deg) }
-    .privacy .important { font-size:16px; padding:16px 22px; text-align:left; margin:22px auto 36px; max-width:680px; border-left:3px solid #777; background:var(--soft) }
-    .important strong { color:var(--ink) }
     .verify { display:flex; align-items:start; justify-content:space-between; text-align:left; border-top:1px solid var(--line); padding:16px 0; gap:18px; max-width:680px; margin:auto }
     .verify summary { list-style:none; display:flex; align-items:center; gap:12px; font-size:16px; font-weight:550; line-height:42px }
     .verify summary::-webkit-details-marker { display:none }
@@ -364,7 +335,6 @@
     .verify p { font-size:15px; overflow-wrap:anywhere; margin-top:8px; user-select:all }
     .verify button { padding:0 18px; height:42px; flex-shrink:0; font-weight:550 }
     @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
-      .panel,.nav,.routes { background:var(--glass) }
     }
     @media (prefers-reduced-motion:no-preference) {
       @keyframes sweep { to { stroke-dashoffset:-1565 } }
@@ -437,13 +407,6 @@
       .privacy .plan { font-size:15px; text-align:left }
       .notes summary { font-size:15px }
       .privacy .version { font-size:13px }
-      .routes button { min-width:clamp(80px,26vw,116px); font-size:14px }
-      .explanation { margin-top:32px }
-      .explanation h3 { font-size:19px }
-      .route { gap:8px; font-size:13px }
-      .route b { padding:9px; border-radius:11px }
-      .route i { flex:1; max-width:65px }
-      .privacy .important { font-size:15px; padding:14px 16px }
       .verify { flex-direction:column; gap:12px }
     }
     @media (max-width:415px) {

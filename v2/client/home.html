@@ -10,7 +10,7 @@
         </a>
         <nav aria-label="首页导航">
           <a href="#privacy">同步与隐私</a>
-          <a class="repo-link" href="https://github.com/121103qwq/MsgDock/tree/codex/msgsync-2">GitHub <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+          <a class="repo-link" href="https://github.com/121103qwq/MsgDock/tree/codex/msgsync-2/v2">GitHub <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
           <a class="entry" href="/inbox">收件箱 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
         </nav>
       </header>
@@ -91,7 +91,7 @@
       <p class="version">MsgSync 2.0 · 隐私</p>
       <h2 id="question">谁能看到我的消息？</h2>
       <p class="lead">消息在发送设备上加密，只有获准的设备才能解密。</p>
-      <div class="journey" role="img" aria-label="2.0 方案示意。手机在本地加密示例验证码，云端保存密文，接收设备在本地解密。">
+      <div class="journey" role="img" aria-label="MsgSync 2.0 消息加密示意。手机在本地加密示例验证码，云端保存密文，接收设备在本地解密。">
         <div class="stop"><strong class="panel">
           <svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M11 18.5h2"/></svg>482619
         </strong>手机加密</div>
@@ -104,59 +104,25 @@
           <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4m-5 0h10"/></svg>482619
         </strong>电脑解密</div>
       </div>
-      <p class="plan">云端保存密文、同步时间和投递所需的设备信息。个人设备可以用原密码解锁授权历史，公共电脑可以扫码临时接收新消息。</p>
+      <p class="plan">消息在设备上解密。用密码登录网页版可以查看授权范围内的短信历史。借用电脑时，扫码选择「临时使用」，只接收接下来的新消息。</p>
       <div class="notes">
         <details>
           <summary>运营者能看到我的密码或消息吗？</summary>
-          <p>按 2.0 的设计，客户端在本地把密码和恢复密钥转换成验证材料，消息先加密再发送。仅凭正常运行的后台和数据库，运营者不能直接读取原密码、恢复密钥、短信、通知正文或剪贴板原文。</p>
+          <p>在 MsgSync 2.0 中，客户端在本地把密码和恢复密钥转换成验证材料，消息先加密再发送。仅凭正常运行的后台和数据库，运营者不能直接读取原密码、恢复密钥、短信、通知正文或剪贴板原文。</p>
           <p>后台仍能看到用户名、设备、消息类别、时间和大小。这个结论依赖你使用的客户端和网页可信、设备和密钥由你保管。公开源码能帮助核对设计，不能单独证明线上运行的每份代码都与它一致。</p>
         </details>
         <details>
           <summary>忘了密码，还能找回以前的消息吗？</summary>
           <p>留好注册时的恢复密钥，或在可信设备上修改密码。如果密码、恢复密钥和可信设备全部丢失，将无法找回账号与历史。</p>
         </details>
-        <details><summary>云端会保存多久？</summary><p>短信保留 30 天，应用通知保留 7 天。剪贴板默认关闭，开启后只在双方在线时投递。到期内容停止提供访问，后台分批清理。</p></details>
-        <details class="current">
-          <summary>旧版 MsgDock 的三种同步方式</summary>
-          <p>MsgDock 0.7 和 MsgSync 2.0 独立运行，旧站的账号和历史不会自动迁移。</p>
-          <div class="routes" role="group" aria-label="查看不同同步方式的数据流向">
-            <button aria-pressed="true" aria-controls="account-path">账号同步</button>
-            <button aria-pressed="false" aria-controls="pair-path">云配对</button>
-            <button aria-pressed="false" aria-controls="lan-path">局域网</button>
-          </div>
-          <div class="explanation" aria-live="polite">
-            <article id="account-path">
-              <div class="route"><span>发送手机</span><i></i><b>云端可读</b><i></i><span>网页或客户端</span></div>
-              <h3>网页能看历史，服务器也能读到正文。</h3>
-              <p>发送手机登录账号后，短信通过 HTTPS 加密传输。服务器收到后将可读正文保存在 Cloudflare D1 数据库，供同账号设备查询。账号同步不提供端到端加密。</p>
-            </article>
-            <article id="pair-path" hidden>
-              <div class="route"><span>发送手机</span><i></i><b>云端仅转发密文</b><i></i><span>配对设备</span></div>
-              <h3>手机先加密，配对设备再解密。</h3>
-              <p>这条路径使用端到端加密。手机用 AES-256-GCM 加密短信，云端中继保存密文和投递所需的信息，无法直接读取正文。6 位码只用于配对。配对消息不会通过这条路径进入网页收件箱。</p>
-            </article>
-            <article id="lan-path" hidden>
-              <div class="route"><span>发送手机</span><i></i><b>本地 HTTP 直连</b><i></i><span>局域网设备</span></div>
-              <h3>短信直接发给接收端，传输未加密。</h3>
-              <p>手机通过本地网络把短信发给指定设备，这条路径不经过云端。配对码用于核对请求，不能隐藏短信内容。请只在可信的局域网中使用。</p>
-            </article>
-          </div>
-          <p class="important"><strong>只想让配对设备收到短信？</strong>请在发送手机上退出账号。即使已经开启云配对，登录账号仍会另外上传一份可读正文。</p>
-        </details>
+        <details><summary>云端会保存多久？</summary><p>短信密文保留 30 天，应用通知密文保留 7 天。剪贴板默认关闭，开启后只在双方在线时投递。到期内容停止提供访问，后台分批清理。</p></details>
       </div>
       <div class="verify">
         <details>
           <summary>让 AI 核对 2.0 源码</summary>
-          <p id="plan-prompt">请只读核对 MsgSync 2.0.0 的公开源码 https://github.com/121103qwq/MsgDock/tree/v2.0.0/v2 。第一行直接回答：按这版代码正常运行，仅凭后台和数据库，运营者能读到我的短信、通知、剪贴板原文、登录密码或恢复密钥吗？逐项给出「能／不能／证据不足」和前提，再说后台能看到什么。请追踪注册、登录、找回密码和一条虚构消息，区分明文、密文、验证材料和元数据，引用文件路径与行号。说明只看源码无法核实的线上部署、安装包和网页脚本。若读不到源码，直说无法验证。不要索取真实消息、密码或密钥。</p>
+          <p id="plan-prompt">请只读核对 MsgSync 2.0.0 的公开源码，仅检查这个版本的 v2 目录 https://github.com/121103qwq/MsgDock/tree/v2.0.0/v2 。第一行直接回答：按这版代码正常运行，仅凭后台和数据库，运营者能读到我的短信、通知、剪贴板原文、登录密码或恢复密钥吗？逐项给出「能／不能／证据不足」和前提，再说后台能看到什么。请追踪注册、登录、找回密码和一条虚构消息，区分明文、密文、验证材料和元数据，引用文件路径与行号。说明只看源码无法核实的线上部署、安装包和网页脚本。若读不到源码，直说无法验证。不要索取真实消息、密码或密钥。</p>
         </details>
         <button type="button" data-clip="plan-prompt" aria-label="复制 2.0 源码核对提示词"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5q0-2-2-2H5Q3 3 3 5v8q0 2 2 2"/></svg>复制提示词</button>
-      </div>
-      <div class="verify">
-        <details>
-          <summary>让 AI 核对 v0.7.7 源码</summary>
-          <p id="agent-prompt">请只读查看 MsgDock 的公开源码 https://github.com/121103qwq/MsgDock/tree/v0.7.7 ，注明实际查阅的版本。请从 Android 的 Forwarder.java 追踪一条短信经账号同步、云配对、局域网三条路径到达接收端的过程，对照 CloudRelay.java、cloudflare/src/account.ts 和 cloudflare/src/index.ts，分别说明谁能读取正文、服务器保存什么、哪条路径使用端到端加密，以及在发送手机登录账号的同时开启云配对是否还会上传可读正文。请用日常语言回答，附文件路径和行号。区分源码行为和线上部署，无法确认的地方请标明。无需登录、访问真实短信或提供任何密钥。</p>
-        </details>
-        <button type="button" data-clip="agent-prompt" aria-label="复制 v0.7.7 源码核对提示词"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5q0-2-2-2H5Q3 3 3 5v8q0 2 2 2"/></svg>复制提示词</button>
       </div>
     </section>
     <div class="home-feedback" role="status"></div>

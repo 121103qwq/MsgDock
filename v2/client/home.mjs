@@ -13,16 +13,6 @@
         app.hidden = true;
         home.hidden = false;
         document.title = 'MsgSync · 多台设备，一个收件箱。';
-        const routes = home.querySelectorAll('.routes button');
-        for (const button of routes) {
-          button.addEventListener('click', () => {
-            for (const route of routes) {
-              route.setAttribute('aria-pressed', String(route === button));
-              document.getElementById(route.getAttribute('aria-controls')).hidden = route !== button;
-            }
-          });
-        }
-
         // Duplicate each phrase at a fixed pitch, then travel exactly one pitch per loop.
         // Native SVG keeps the glyphs on the curve and can pause away from the viewport.
         function startFlow() {
