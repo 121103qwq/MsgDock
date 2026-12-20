@@ -10,13 +10,13 @@
         </a>
         <nav aria-label="首页导航">
           <a href="#privacy">同步与隐私</a>
-          <a class="repo-link" href="https://github.com/121103qwq/MsgDock/tree/codex/msgsync-2/v2">GitHub <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+          <a class="repo-link" href="https://github.com/121103qwq/MsgDock/tree/v2.0.1/v2">GitHub <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
           <a class="entry" href="/inbox">收件箱 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
         </nav>
       </header>
       <div class="intro">
-        <h1 id="slogan">多台设备，<span>一个收件箱。</span></h1>
-        <p>在手机、电脑和网页之间同步短信与通知。<span>验证码，点一下就能复制。</span></p>
+        <h1 id="slogan">几台手机，<span>一个收件箱。</span></h1>
+        <p>手机要上交？提前在那台安卓手机上打开同步。<span>短信和通知，在手边的手机或电脑上看。</span></p>
         <div class="hero-actions">
           <a class="open-inbox" href="/inbox"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13 6 4h12l3 9v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 13h5l2 3h4l2-3h5"/></svg>打开收件箱</a>
           <a class="get-app" href="#downloads"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg>下载客户端</a>
@@ -107,6 +107,11 @@
       <p class="plan">消息在设备上解密。用密码登录网页版可以查看授权范围内的短信历史。借用电脑时，扫码选择「临时使用」，只接收接下来的新消息。</p>
       <div class="notes">
         <details>
+          <summary>住校有几台手机，怎么一起收消息？</summary>
+          <p>在自己的设备上登录同一账号。每台要上交的安卓手机分别打开「短信」或「应用通知」，只选需要的应用。手边的安卓手机或 Windows 电脑用客户端收件，在「设备」里给每台手机备注，点「筛选」就能按来源查看。</p>
+          <p>上交前先试收一条消息。只需向外转发的手机可以打开「超级省电」。手机仍需要有电、有网络并允许后台运行，关机或被系统强行停止后无法转发。</p>
+        </details>
+        <details>
           <summary>运营者能看到我的密码或消息吗？</summary>
           <p>在 MsgSync 2.0 中，客户端在本地把密码和恢复密钥转换成验证材料，消息先加密再发送。仅凭正常运行的后台和数据库，运营者不能直接读取原密码、恢复密钥、短信、通知正文或剪贴板原文。</p>
           <p>后台仍能看到用户名、设备、消息类别、时间和大小。这个结论依赖你使用的客户端和网页可信、设备和密钥由你保管。公开源码能帮助核对设计，不能单独证明线上运行的每份代码都与它一致。</p>
@@ -120,7 +125,7 @@
       <div class="verify">
         <details>
           <summary>让 AI 核对 2.0 源码</summary>
-          <p id="plan-prompt">请只读核对 MsgSync 2.0.0 的公开源码，仅检查这个版本的 v2 目录 https://github.com/121103qwq/MsgDock/tree/v2.0.0/v2 。第一行直接回答：按这版代码正常运行，仅凭后台和数据库，运营者能读到我的短信、通知、剪贴板原文、登录密码或恢复密钥吗？逐项给出「能／不能／证据不足」和前提，再说后台能看到什么。请追踪注册、登录、找回密码和一条虚构消息，区分明文、密文、验证材料和元数据，引用文件路径与行号。说明只看源码无法核实的线上部署、安装包和网页脚本。若读不到源码，直说无法验证。不要索取真实消息、密码或密钥。</p>
+          <p id="plan-prompt">请只读核对 MsgSync 2.0.1 的公开源码，仅检查这个版本的 v2 目录 https://github.com/121103qwq/MsgDock/tree/v2.0.1/v2 。请在第一行直接回答，按这版代码正常运行，仅凭后台和数据库，运营者能读到我的短信、通知、剪贴板原文、登录密码或恢复密钥吗？逐项给出「能／不能／证据不足」和前提，再说后台能看到什么。请追踪注册、登录、找回密码和一条虚构消息，区分明文、密文、验证材料和元数据，引用文件路径与行号。说明只看源码无法核实的线上部署、安装包和网页脚本。若读不到源码，直说无法验证。不要索取真实消息、密码或密钥。</p>
         </details>
         <button type="button" data-clip="plan-prompt" aria-label="复制 2.0 源码核对提示词"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5q0-2-2-2H5Q3 3 3 5v8q0 2 2 2"/></svg>复制提示词</button>
       </div>

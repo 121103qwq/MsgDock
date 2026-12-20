@@ -10,11 +10,19 @@
 
 ### 2.0 实施约定
 
+公众只需了解正在使用的 MsgSync。首页、所有折叠问答、下载区、使用指南、隐私说明、安装包内置页面与发布说明只描述当前服务。其他产品的协议差异、兼容约束和运行状态只写在技术维护资料里。注册、找回、消息和剪贴板的说明要能在对应版本逐一核对，区分后台能接触的元数据和需要设备解密的正文，标明客户端可信等前提。所有源码入口和 AI 提示词固定到同一发布标签下的 v2 目录，和下载文件、使用指南一起验证。上线前检查真实构建产物及展开后的文字，不能只扫可见首屏。
+
 玻璃交互直接使用 [Liquid Glass UI 的 For AI 提示词](https://liquidglass.onemorethink.dev/docs/ai)、[布局指南](https://liquidglass.onemorethink.dev/docs/layout.md) 和 [GitHub 官方源码](https://github.com/bilalgursen/liquid-glass)。React 19 与 Tailwind 4 下运行 `npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/liquid-glass.json`。已在 [组件目录](v2/components/liquid-glass/) 保留官方 38 份源文件和 [MIT 声明](v2/components/LIQUID-GLASS-LICENSE)。主动作使用 GlassActionButton，导航用 GlassTabs，开关用 Switch。只调整调用层的属性和类名，列表用普通分隔线。密钥、消息和二维码均在本地处理，运行期不依赖外部 UI 脚本。
+
+玻璃要在松手以后仍然成立。导航外层用官方 GlassLayer 作为完整悬浮底座，GlassTabs 的 highlightClassName 表现静止选中项，移动中的折射交给 GlassLens。仅一片连续的底座，留出边缘和投影。搜索旁的相关动作共用 GlassButtonGroup。纯色背景用带色材质，避免在空白上叠透明圆球。减弱动态效果、超级省电或无法初始化 WebGL 时保留有轮廓的静态底座与明确选中态。避免为了常驻效果开启逐帧重绘。
+
+列表密度参考 [Gmail 的显示密度](https://support.google.com/a/users/answer/11339703?hl=zh-Hans)、[Outlook 的自适应列表](https://support.microsoft.com/zh-cn/outlook/mail/change-how-the-message-list-is-displayed-in-outlook)和 [Apple 邮件的正文预览](https://support.apple.com/zh-cn/guide/iphone/iph461684497/ios)。默认紧凑，宽屏按发件人、正文、来源和时间对齐，手机把来源和时间放在首行、正文放在下一行。先合并重复的标题和工具行，保持 15 px 正文与整行点击。舒展模式给长消息更多阅读空间。用同一批内容在滚动前测量，只有完整露出且未被悬浮导航覆盖的行才计入。显示偏好随本机会话，浏览器不另建存储。
 
 产品主线是「一个收件箱，汇集多台设备的消息」。在日常消息流里标明应用与设备，支持按来源筛选，验证码是其中一类快捷操作。首页保留黑白流动短信与透明层次。参考已有六页 Web、Android 黑白双主题与 [Liquid Glass UI](https://liquidglass.onemorethink.dev/) 的分段选中和边缘高光。
 
 从 [How we built Intelligent UI in ChatGPT](https://openai.com/index/how-we-built-intelligent-ui/) 借鉴组件默认值、逐步可用和更新时保持交互的原则。MsgSync 按消息类型组合来源、摘要、时间与快捷动作。新消息抵达时保留阅读位置、展开状态与筛选，后台加载不阻塞已保存消息的查看。通知内容只作为文本，不能执行脚本、调用系统桥接或加载消息内的远程资源。原生权限、通知和剪贴板在各平台单独适配。
+
+星标仅属于本机收件记录，按来源设备和消息实例关联。收到更新时保留自己的标记，不信任来件自带的标记。撤下、记录淘汰或本机清除时随记录消失，不延长保留期、不影响发送队列。网页星标止于当前页面，访客不开放。搜索可匹配设备名。取件码和取餐号只在本地凭明确提示词提取，存在多个候选时保留原文供手动选择。仅主动点击才复制，不能触发 Windows 自动复制或改变登录验证码的授权边界。
 
 Android 的「超级省电」用于手机上交后的长期待机。开启前说明取舍，保持已授权的外发短信和所选通知，停用持续接收、自动剪贴板和常驻连接，合并重试，回到前台后按需补齐。不得默认为已取得后台权限，不能承诺强行停止仍可送达。普通模式保留双向同步。
 

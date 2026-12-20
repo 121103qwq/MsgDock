@@ -4,7 +4,8 @@
 param(
     [Parameter(Mandatory)][string]$PublishedDirectory,
     [Parameter(Mandatory)][string]$RebuiltApk,
-    [Parameter(Mandatory)][string]$RebuiltExe
+    [Parameter(Mandatory)][string]$RebuiltExe,
+    [ValidateSet('2.0.0','2.0.1')][string]$Version
 )
 $ErrorActionPreference = 'Stop'
 
@@ -27,13 +28,26 @@ function Get-MsgSyncEntryHashes([string]$Path) {
     }
 }
 
-$apk = Join-Path $PublishedDirectory 'MsgSync-Android-v2.0.0.apk'
-$exe = Join-Path $PublishedDirectory 'MsgSync-Windows-v2.0.0.exe'
+if (!$Version) {
+    $Version=if (Test-Path -LiteralPath (Join-Path $PublishedDirectory 'MsgSync-Android-v2.0.1.apk')) {'2.0.1'} else {'2.0.0'}
+}
+$apk = Join-Path $PublishedDirectory "MsgSync-Android-v$Version.apk"
+$exe = Join-Path $PublishedDirectory "MsgSync-Windows-v$Version.exe"
 $apkHash = (Get-FileHash -LiteralPath $apk -Algorithm SHA256).Hash
 $exeHash = (Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash
-if ($apkHash -ne '65239013ac8f6086069f52ef8e04d9c09c762fb5dd019b87fffa8879019f7dc0' -or
-    $exeHash -ne '36bc9f3aa3e3a10b7ab2d7b847e207c7210a65fe17bc4ce10d20c0dc627446eb') {
-    throw 'Expected the two published MsgSync v2.0.0 files. Check their origin before proceeding.'
+if ($Version -eq '2.0.0') {
+    if ($apkHash -ne '65239013ac8f6086069f52ef8e04d9c09c762fb5dd019b87fffa8879019f7dc0' -or
+        $exeHash -ne '36bc9f3aa3e3a10b7ab2d7b847e207c7210a65fe17bc4ce10d20c0dc627446eb') {
+        throw 'Expected the two published MsgSync v2.0.0 files. Check their origin before proceeding.'
+    }
+} else {
+    # The EXE includes this source revision. Its digest is published alongside the binaries.
+    $manifest=@(Get-Content -LiteralPath (Join-Path $PublishedDirectory "SHA256SUMS-v$Version.txt"))
+    if ($manifest.Count -ne 2 -or
+        $manifest -cnotcontains ($apkHash.ToLowerInvariant()+'  '+[IO.Path]::GetFileName($apk)) -or
+        $manifest -cnotcontains ($exeHash.ToLowerInvariant()+'  '+[IO.Path]::GetFileName($exe))) {
+        throw 'Release digest mismatch. Check the origin of the files before proceeding.'
+    }
 }
 
 $published = Get-MsgSyncEntryHashes $apk
@@ -48,7 +62,7 @@ if ((Get-FileHash -LiteralPath $RebuiltExe -Algorithm SHA256).Hash -cne $exeHash
     throw 'Windows executable mismatch. Check source revision, SDK version and line endings.'
 }
 [pscustomobject]@{
-    Version = '2.0.0'
+    Version = $Version
     MatchingApkEntries = $published.Count
     PublishedApkSha256 = $apkHash.ToLowerInvariant()
     WindowsBytes = (Get-Item -LiteralPath $exe).Length

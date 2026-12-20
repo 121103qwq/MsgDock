@@ -9,7 +9,7 @@
     <AssemblyName>MsgSync</AssemblyName>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>../build/brand/MsgSync.ico</ApplicationIcon>
-    <Version>2.0.0</Version>
+    <Version>2.0.1</Version>
     <Company>MsgSync</Company>
     <Product>MsgSync</Product>
     <Description>多台设备，一个收件箱。</Description>

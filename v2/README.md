@@ -1,8 +1,8 @@
-# MsgSync 2.0
+# MsgSync 2.0.1
 
 [使用指南](../docs/msgsync/guide.md) · [技术设计](../DESIGN.md) · [验证记录](../docs/msgsync/validation.md) · [核对隐私](../docs/msgsync/verify.md) · [发布和回滚](../docs/msgsync/deployment.md)
 
-Android、Windows 和 Web 共享 `client/` 的 React 界面、Web Crypto 加密和消息账本。原生端只加载本地打包的应用资源，系统通知、剪贴板、权限、存储和直连由各自的宿主负责。`worker/` 提供账号、设备、授权和密文转发。2.0 只用 `/api/v2/` 和 `/ws`。旧版项目在仓库根目录。
+Android、Windows 和 Web 共享 `client/` 的 React 界面、Web Crypto 加密和消息账本。原生端只加载本地打包的应用资源，系统通知、剪贴板、权限、存储和直连由各自的宿主负责。`worker/` 提供账号、设备、授权和密文转发。2.0 只用 `/api/v2/` 和 `/ws`。从 [2.0.1 源码](https://github.com/121103qwq/MsgDock/tree/v2.0.1/v2)核对正式版。
 
 ## 在本地运行
 
@@ -34,6 +34,8 @@ npm exec wrangler -- dev --local --ip 127.0.0.1 --port 48783
 ```powershell
 Set-Location v2
 node test/browser.mjs
+node test/inbox-layout.mjs
+node test/inbox-layout.mjs --no-gl
 node test/accounts.mjs
 node test/privacy.mjs
 node test/qr-ui.mjs
@@ -62,6 +64,7 @@ try {
 
 | 参数 | 验证内容 |
 | --- | --- |
+| `--inbox` | 使用 20 条虚构短信验证三端收件，隔离剪贴板、星标、本机历史和 Android 重启后的密度设置 |
 | `--cross` | 实际 Android WebView 和 Windows 隔离客户端、Edge。Windows 通知与剪贴板使用合成输入，Android 检查系统粘贴 |
 | `--signals` | androidTest 的 Fixture 应用发送虚构系统通知。测试暂时授予模拟器中的通知访问权，结束时按初始状态撤回 |
 | `--lan` | Android Debug x86_64 使用模拟器主机地址，Windows Debug 隔离模式只绑定回环。经过实际协议栈检查回执与双路去重 |

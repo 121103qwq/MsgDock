@@ -3,8 +3,8 @@ import {createRoot} from 'react-dom/client'
 import {MessageSquareText,PanelsTopLeft,UserRound,Settings2,QrCode,LogOut} from 'lucide-react'
 import {runtime as rt,personal,isGuest} from './runtime.mjs'
 import {native,host} from './bridge.mjs'
-import {useRuntime,Brand,Button,Tabs,RecoveryKey,useMedia} from './ui.jsx'
-import {Inbox} from './inbox.jsx'
+import {useRuntime,Brand,Button,Navigation,RecoveryKey,useMedia} from './ui.jsx'
+import {Inbox,Status} from './inbox.jsx'
 import {Settings,Devices,Account,Apps,Outbox} from './panels.jsx'
 import {Auth} from './auth.jsx'
 import {Guide} from './guide.jsx'
@@ -18,10 +18,9 @@ function Shell({s,page,go,scan,setScan}) {
    ['account','账号',<UserRound/>],['settings','设置',<Settings2/>]]
  return <div className="workspace" data-power={s.settings.ultra?'saving':'normal'}>
    <header className="bar">
-    <Brand/>
-    {!isGuest(s)&&<nav className="navigation">
-      <Tabs label="页面导航" value={base(page)} size="lg" items={items.map(([id,label,icon])=>[id,small?<span className="nav-label">{icon}<span>{label}</span></span>:label])} onChange={go}/>
-    </nav>}
+    <div className="identity"><Brand/>{small&&page==='inbox'&&<Status s={s} compact/>}</div>
+    {!isGuest(s)&&<Navigation saving={s.settings.ultra} value={base(page)}
+      items={items.map(([id,label,icon])=>[id,<span className="nav-label">{icon}<span>{label}</span></span>])} onChange={go}/>}
     <div className="corner">{personal(s)?
       <Button icon={<QrCode/>} aria-label="扫码授权" onClick={()=>{go('devices');setScan(true)}} className={small?'w-10 !px-0':''}>{small?null:'扫码'}</Button>:
       <Button icon={<LogOut/>} onClick={()=>rt.logout()}>{isGuest(s)?'结束临时使用':'退出'}</Button>}</div>

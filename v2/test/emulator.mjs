@@ -8,6 +8,9 @@ import jsQR from 'jsqr'
 import assert from 'node:assert/strict'
 import {base,name,password,localDevice,api} from './local.mjs'
 import {desktop} from './windows.mjs'
+import {rescueKeys} from '../client/crypto.mjs'
+import {data,sendInbox} from './inbox-fixture.mjs'
+const inbox=process.argv.includes('--inbox')
 const cross=process.argv.includes('--cross')
 const story=process.argv.includes('--film')
 const power=process.argv.includes('--power')
@@ -29,7 +32,10 @@ let device,port,a,web,w,win
 const errors=[]
 async function detach() {
  if(device)await device.close().catch(()=>{})
- if(port)adb('forward','--remove','tcp:'+port)
+ if(port){
+   try{adb('forward','--remove','tcp:'+port)}
+   catch(err){if(!/offline|not found/.test(err.message))throw err}
+ }
  port=null;device=null
 }
 async function attach() {
@@ -310,6 +316,77 @@ async function notificationStudy() {
    if(!couldNotify)shell('pm','revoke',testApp,permission)
  }
 }
+async function navBounds(label){
+ const info=await a.locator('.navigation').evaluate(el=>{
+   const b=el.getBoundingClientRect(),visual=window.visualViewport
+   const toPair=r=>[r.x,r.y,r.width,r.height].map(Math.round)
+   return {page:[innerWidth,innerHeight,scrollX,scrollY,document.documentElement.scrollWidth],
+    visual:[visual.width,visual.height,visual.offsetTop,visual.scale],rail:toPair(b),
+    bar:toPair(document.querySelector('.bar').getBoundingClientRect()),
+    bottom:getComputedStyle(el).bottom,root:toPair(document.body.getBoundingClientRect()),ratio:devicePixelRatio,
+    transform:getComputedStyle(el).transform,shift:getComputedStyle(el).translate,
+    raised:getComputedStyle(el.querySelector('.rest-lens')).opacity}
+ })
+ const [width,height]=info.visual,[x,y,w,h]=info.rail
+ console.log('AVD layout',label,info.rail,'viewport',Math.round(width),Math.round(height))
+ assert.ok(Math.abs(info.page[0]-width)<1&&Math.abs(info.page[1]-height)<1,JSON.stringify(info))
+ assert.ok(Math.abs(width-w-2*x)<2&&height-y-h>=12&&height-y-h<=16,JSON.stringify(info))
+ assert.equal(info.raised,'1')
+ return info
+}
+async function inboxStudy(recovery){
+ const count=(p,n)=>p.waitForFunction(n=>document.querySelectorAll('article.row').length===n,n,{timeout:26000})
+ const check=(p,selector)=>p.locator(selector).first().waitFor()
+ const reminder=a.locator('.setting').filter({has:a.getByText('系统提醒',{exact:true})}).locator('[aria-checked]')
+ if(await reminder.getAttribute('aria-checked')==='true')await toggle(a,'系统提醒')
+ await tab(a,'消息')
+ win=await desktop('inbox')
+ await win.until('inbox-ready')
+ // New devices on this test account may require the extra proof from signup.
+ const first=await localDevice('android',false,{name,password,recovery})
+ const other=await localDevice('windows',false,{name,password,recovery})
+ await sendInbox(first,other)
+ await count(w,data.length)
+ await count(a,data.length)
+ await wait(1300)
+ await snap('inbox-dense')
+ await navBounds('dense')
+ assert.equal(await a.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true)
+ const parcel=a.locator('.row').filter({hasText:'千帆快递'})
+ await parcel.locator('.message').click()
+ await click(a,'加星')
+ await click(a,'只看星标')
+ await count(a,1)
+ await check(a,'.row .pickup')
+ await snap('inbox-star')
+ await tab(a,'设置')
+ await a.getByRole('radio',{name:'舒展',exact:true}).click()
+ await check(a,'[aria-checked=true]:has-text("舒展")')
+ await tab(a,'消息')
+ await check(a,'.inbox.spacious')
+ await wait(1000)
+ await snap('inbox-roomy')
+ await navBounds('spacious')
+ await win.until('pass',55000)
+ assert.equal(await w.getByRole('button',{name:'只看星标'}).count(),0)
+ console.log('PASS 20 encrypted messages on Android, isolated Windows and Web, isolated Windows copy, separate local stars')
+ await detach()
+ shell('am','force-stop',pkg)
+ await attach()
+ await check(a,'.inbox.spacious')
+ await click(a,'只看星标')
+ await count(a,1)
+ await check(a,'.row .pickup')
+ await a.locator('.row .message').click()
+ await click(a,'取消星标')
+ await count(a,0)
+ await click(a,'清除筛选')
+ await count(a,data.length)
+ await logout()
+ await click(w,'退出')
+ assert.deepEqual(errors,[])
+ console.log('PASS Android Keystore restore of density and star after force-stop, unstar and clear filter')
+}
 async function scenario(){
  await attach()
  await logout()
@@ -319,16 +396,21 @@ async function scenario(){
  await a.getByLabel('密码',{exact:true}).fill(password)
  await click(a,'创建账号')
  await a.locator('dialog input').check({timeout:18000})
+ const recovery=inbox?(await rescueKeys(name,await a.locator('dialog .secret code').textContent())).proof:null
  await click(a,'继续')
  await a.getByText('同步正常',{exact:false}).first().waitFor()
  await snap('empty')
+ if(inbox)await navBounds('empty')
  await tab(a,'设置')
+ await wait(900)
  await snap('settings')
+ if(inbox)await navBounds('settings')
  await toggle(a,'短信')
  await wait(750)
  console.log('Settings controls',await a.locator('.switch').evaluateAll(n=>n.map(x=>x.querySelector('[aria-checked]')?.getAttribute('aria-checked'))))
  assert.ok(backgroundService(),'regular service did not start')
  await webLogin()
+ if(inbox)return inboxStudy(recovery)
  if(lan)return localDelivery()
  if(signals)return notificationStudy()
  if(power)return powerStudy()
@@ -426,6 +508,6 @@ try {await scenario()} catch(err){
   if(!(await a.locator('dialog').count().catch(()=>1)))await snap('failed')
  }
  if(w)console.log('Web',await w.locator('h1,.danger,.status,.snack').allTextContents().catch(()=>[]))
- console.log(err.name,err.message.slice(0,440),err.stack?.split('\n').filter(x=>x.includes('emulator.mjs')).at(-1))
+ console.log(err.name,err.message.replaceAll(password,'[test credential]').slice(0,440),err.stack?.split('\n').filter(x=>x.includes('emulator.mjs')).at(-1))
  process.exitCode=1
 } finally {await detach();await web?.close();await win?.finish()}

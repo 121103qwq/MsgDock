@@ -25,7 +25,7 @@ try{
  await p.getByText('后台仍能看到',{exact:false}).waitFor()
  await p.getByText('让 AI 核对 2.0 源码',{exact:true}).click()
  const prompt=await p.locator('#plan-prompt').innerText()
- for(const phrase of ['/tree/v2.0.0/v2','运营者','密码','恢复密钥','证据不足','无法验证','不要索取'])assert.ok(prompt.includes(phrase))
+ for(const phrase of ['/tree/v2.0.1/v2','运营者','密码','恢复密钥','证据不足','无法验证','不要索取'])assert.ok(prompt.includes(phrase))
  for(const [width,height] of [[390,844],[768,1024],[1440,900]]){
    await p.setViewportSize({width,height})
    await click('复制 2.0 源码核对提示词')

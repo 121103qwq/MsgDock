@@ -1,12 +1,12 @@
 # MsgSync 发布与回滚
 
-[验证范围](validation.md) · [本地环境](../../v2/README.md) · [版本说明](release-2.0.0.md)
+[验证范围](validation.md) · [本地环境](../../v2/README.md) · [版本说明](release-2.0.1.md)
 
 ## 不变项
 
 - 新站 `msgsync.top` 单独绑定 `msgsync-v2`，使用同名独立 D1、SQLite Durable Objects 的 `Room` 类及每小时第 23 分钟的清理任务。旧站 `msgdock.dpdns.org` 和旧 Worker 独立保留，无数据库迁移或账号互通。
 - 线上 `PEPPER` 通过 Worker Secret 提供，不得写进仓库、客户端或构建日志。保留既有值和受保护的离线备份。换值将使已有验证材料不可用。另建测试环境时需使用独立的 D1、密钥、Worker 名、绑定与域名。
-- Android 的应用 ID 是 `com.msgsync.client`，版本 `2.0.0`，versionCode 为 20。签名证书 SHA-256 为 `b0d5d0ebb5e859c4204747f95240e498775ebe7229d703928bbf2fb47bbc9e52`。只用现有签名库升级。发布脚本使用当前 Windows 账号的 DPAPI 保护本机签名口令。恢复时需要签名库和能解密口令的环境，切勿在已发布的应用上重新初始化。
+- Android 的应用 ID 是 `com.msgsync.client`，版本 `2.0.1`，versionCode 为 21。签名证书 SHA-256 为 `b0d5d0ebb5e859c4204747f95240e498775ebe7229d703928bbf2fb47bbc9e52`。只用现有签名库升级。发布脚本使用当前 Windows 账号的 DPAPI 保护本机签名口令。恢复时需要签名库和能解密口令的环境，切勿在已发布的应用上重新初始化。
 - Windows 为自包含 x64 GUI 单文件，依赖 WebView2。未做 Authenticode 签名。包、校验清单放 GitHub Release，不进源码。
 
 ## 发布顺序
@@ -20,14 +20,14 @@
 
 ## 回退次序
 
-仅 2.0.0 初次发布使用以下核验过的无下载入口版本。以后发布要使用届时留存的最近兼容版本。先在 `v2` 查看版本和绑定，确认事故范围，再执行回退。
+2.0.1 的回退点是 2.0.0 修订隐私问答后、包含可用下载入口的版本。它与 2.0.1 共用同一套接口和数据表。先在 `v2` 核对版本、绑定与事故范围，确认需要回退后再执行最后一行。后续版本要重新记录当时的回退点。
 
 ```powershell
 npm exec wrangler -- deployments list
-npm exec wrangler -- versions view 6fc858f7-34c3-4423-af1e-3a5099ffc7cc
-npm exec wrangler -- rollback 6fc858f7-34c3-4423-af1e-3a5099ffc7cc -y --message "withdraw downloads"
+npm exec wrangler -- versions view 1a47a9b1-66c7-43ee-9619-86f762116045
+npm exec wrangler -- rollback 1a47a9b1-66c7-43ee-9619-86f762116045 -y --message "restore previous MsgSync release"
 ```
 
-此操作可撤下官网安装入口并恢复上一份 Worker 与网页，不撤销已下载的客户端，也不会自动撤回 GitHub 的发行版本。若二进制有问题，应另行标记受影响版本并修订发行说明，使用更高版本号修复，避免覆盖同名文件。首版客户端没有可降级的同包名旧版本。需要暂停时先关闭同步或退出，新旧应用可并存。
+此操作恢复上一份 Worker、网页及对应下载链接，不撤销已下载的客户端，也不会自动撤回 GitHub 的发行版本。若二进制有问题，应另行标记受影响版本并修订发行说明，使用更高版本号修复，避免覆盖同名文件。已升级的 Android 客户端不能直接覆盖安装更低的版本代码。需要暂停时先关闭同步，不要为降级卸载应用或丢失本机历史。
 
 回退后复查域名、API、实时收件、旧站和下载区，保留数据库、设备记录与密钥。涉及数据恢复时先隔离副本验证，单独决定恢复点和可能丢失的记录。不自动重置数据库。首次绑定的本地恢复脚本仅用于经确认撤销新域名，依赖部署当天本地留存的原始记录，不属于常规回滚步骤。

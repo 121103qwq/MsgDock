@@ -49,7 +49,7 @@ async function dispatch(r:Request,env:Env,ctx:ExecutionContext) {
  const origin=r.headers.get('Origin')
  check(!origin||origin===url.origin,'bad_origin',403)
  check(!r.headers.get('Sec-Fetch-Site')||['none','same-origin'].includes(r.headers.get('Sec-Fetch-Site')!),'bad_origin',403)
- if(path==='/health')return response({name:'MsgSync',version:'2.0.0',ready:!!env.PEPPER})
+ if(path==='/health')return response({name:'MsgSync',version:'2.0.1',ready:!!env.PEPPER})
  if(path==='/ws')return socket(r,env)
  if(!path.startsWith('/api/'))return env.ASSETS.fetch(r)
  check(path.startsWith('/api/v2/'),'not_found',404)

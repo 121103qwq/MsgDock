@@ -16,7 +16,7 @@ export async function localDevice(platform='android',register=false,credentials=
  const d=await c.device(platform)
  const keys=await c.passwordKeys(credentials.name,credentials.password)
  const packs=register?await c.protect(credentials.name,keys,await c.identity()):null
- const {code,...args}=packs||{proof:keys.proof}
+ const {code,...args}=packs||{proof:keys.proof,recovery:credentials.recovery}
  const res=await api(register?'auth/register':'auth/login',{name:credentials.name,...args,device:d.info})
  if(!res.boxes)throw Error('Unexpected verification '+res.step)
  const v=await c.unlock(res.boxes,keys)

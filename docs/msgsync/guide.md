@@ -1,13 +1,13 @@
 # 第一次使用 MsgSync
 
-**目标是在自己的两台设备之间成功收发一条无敏感信息的测试消息。** 如果只需要偶尔查看短信，接收端用浏览器即可。
+**住校时有几台手机要上交？** 在要上交的安卓手机上开转发，在手边的安卓手机或 Windows 电脑上收件。多台手机分别设置，接收端登录一次就能按来源查看。偶尔只看共享短信，可以用浏览器。
 
 ## 1　安装并创建账号
 
-从 [msgsync.top](https://msgsync.top/#downloads) 下载，或打开 [GitHub Release](https://github.com/121103qwq/MsgDock/releases/tag/v2.0.0)。
+从 [msgsync.top](https://msgsync.top/#downloads) 下载，或打开 [GitHub Release](https://github.com/121103qwq/MsgDock/releases/tag/v2.0.1)。
 
-- Android 8.0 及以上，使用较新的 Android 系统 WebView。安装文件名为 `MsgSync-Android-v2.0.0.apk`，包名 `com.msgsync.client`。仅向可信的安装来源授权，完成后可关闭该来源的安装权限。
-- Windows 10 2004 及以上的 x64 系统，需 [Microsoft Edge WebView2 运行时](https://developer.microsoft.com/microsoft-edge/webview2/)。把 `MsgSync-Windows-v2.0.0.exe` 放到固定目录再运行。EXE 未做 Authenticode 签名，建议先按下文校验。关闭窗口后仍在托盘，完全退出请右击托盘图标。
+- Android 8.0 及以上，使用较新的 Android 系统 WebView。安装文件名为 `MsgSync-Android-v2.0.1.apk`，包名 `com.msgsync.client`。仅向可信的安装来源授权，完成后可关闭该来源的安装权限。
+- Windows 10 2004 及以上的 x64 系统，需 [Microsoft Edge WebView2 运行时](https://developer.microsoft.com/microsoft-edge/webview2/)。把 `MsgSync-Windows-v2.0.1.exe` 放到固定目录再运行。EXE 未做 Authenticode 签名，建议先按下文校验。关闭窗口后仍在托盘，完全退出请右击托盘图标。
 - 浏览器打开 [网页版](https://msgsync.top/inbox)。在公共电脑上优先选「临时使用」。
 
 在自己的手机上点「创建账号」，输入 3 至 32 位用户名和至少 10 个字符的独立密码。用户名以英文字母或数字开头，还可使用点、短横线和下划线。**把只显示一次的恢复密钥保存在独立的密码管理器或安全的纸质备份中。** 切勿把它和验证码发给别人。
@@ -30,11 +30,17 @@
 3. 「接收范围」默认面向全部已授权设备。指定设备后，新消息只封装给所选端，不进入共享历史。密码登录的网页不再收到这些定向短信。建议给每台手机设置本机备注，便于筛选。
 4. 在接收端打开「系统提醒」，按需选择预览内容。使用另一台自己的设备发送一条无敏感信息的测试消息，核对来源、时间和条数。
 
-点击正文展开和复制全文。验证码旁有独立复制按钮。使用「筛选」选来源设备或消息类别，选择「通知」后可继续选来源应用。也可按发送者、正文和应用名搜索。Windows 可单独启用新验证码自动复制，公共环境建议保持关闭。
+### 在收件箱里找消息
+
+- **多看几条。** 默认「紧凑」在电脑上按列显示发件人、摘要、设备和时间，手机用两行显示。点一条消息看全文。需要更长预览时，打开「设置 → 消息密度 → 舒展」。
+- **找一台设备的消息。** 输入设备名、发送者、正文或应用名。电脑上按 `/` 或 `Ctrl + K` 就能搜索。「筛选」还能选来源设备、消息类别和通知应用。
+- **取快递或取餐。** 点右侧的 `3-2-4567`、`A108` 一类按钮即可复制。用「筛选 → 取件/取餐」集中查看。只对能明确识别的号码提供按钮，遇到多个候选时请展开核对原文。
+- **留个记号。** 展开收到的消息，点「加星」。搜索框旁会出现星形按钮，点它只看星标。星标仅保存在这台设备，网页刷新或关闭后清除。原通知撤下或本机记录清除时，星标也会消失。
+- **复制验证码。** 在消息右侧点验证码即可。Windows 可以单独开启「自动复制验证码」，仅应用于近期验证码，会覆盖当前剪贴板。取件码和取餐号需要手动点按。
 
 ## 4　手机要上交时
 
-提前在手机上完成一次收发测试。在「设置 → 后台运行」按机型检查自启动与电池限制。保持网络和电量，点「超级省电」，阅读确认后开启。手机退到后台时不保持长连接或常驻收件服务，仍尝试转发获准的短信和通知。此时剪贴板和局域网直连关闭，回到前台后补齐可用历史。
+在手边的客户端打开「设备」，依次点开自己的手机，填好「本机备注名」并保存。每台要上交的手机各试发一条无敏感信息的消息，在接收端确认来源。在「设置 → 后台运行」按机型检查自启动与电池限制。保持网络和电量，点「超级省电」，阅读确认后开启。手机退到后台时不保持长连接或常驻收件服务，仍尝试转发获准的短信和通知。此时剪贴板和局域网直连关闭，回到前台后补齐可用历史。
 
 先熄屏测试一条消息，再决定是否长期使用。不同厂商的后台限制、重启后首次解锁、强制停止、断网和欠费都可能影响投递。请遵守设备使用规定，重要通知保留其他接收方式。
 
@@ -59,11 +65,11 @@
 
 ## 校验安装包
 
-在下载目录打开 PowerShell，运行以下命令，将每行哈希与同一版本的 [SHA-256 清单](https://github.com/121103qwq/MsgDock/releases/download/v2.0.0/SHA256SUMS-v2.0.0.txt) 比较。两者应逐字一致。
+在下载目录打开 PowerShell，运行以下命令，将每行哈希与同一版本的 [SHA-256 清单](https://github.com/121103qwq/MsgDock/releases/download/v2.0.1/SHA256SUMS-v2.0.1.txt) 比较。两者应逐字一致。
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath .\MsgSync-Android-v2.0.0.apk
-Get-FileHash -Algorithm SHA256 -LiteralPath .\MsgSync-Windows-v2.0.0.exe
+Get-FileHash -Algorithm SHA256 -LiteralPath .\MsgSync-Android-v2.0.1.apk
+Get-FileHash -Algorithm SHA256 -LiteralPath .\MsgSync-Windows-v2.0.1.exe
 ```
 
 [隐私说明](privacy.md) · [验证结果和限制](validation.md)

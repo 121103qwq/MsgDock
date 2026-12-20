@@ -234,6 +234,7 @@
       letter-spacing:-.055em; margin-right:-.72em; color:var(--tone);
     }
     .intro h1 span { color:var(--fg) }
+    .intro p span { display:block }
     .intro p { font-size:clamp(16px,1.25vw,20px); color:var(--faint); margin:20px auto 0; line-height:1.8; text-wrap:balance }
     .hero-actions { gap:15px; margin-top:32px; justify-content:center }
     .hero-actions a { height:49px; justify-content:center; padding:0 23px; font-size:16px; gap:10px }
@@ -388,7 +389,6 @@
       .intro h1 { font-size:clamp(36px,9vw,55px) }
       .intro h1 span { display:block }
       .intro p { width:95vw; font-size:15px; margin-top:15px }
-      .intro p span { display:block }
       .hero-actions { margin-top:23px; gap:12px }
       .hero-actions a { padding:0 17px; font-size:15px; height:45px; gap:7px }
       .flow { margin:16px 0 6px }

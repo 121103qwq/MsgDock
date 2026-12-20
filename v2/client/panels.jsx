@@ -155,6 +155,10 @@ export function Settings({s}) {
    if(enabled&&key==='notices'&&!x.apps.length)rt.route('apps')
  }
  return <main className="page slim"><h1>设置</h1>
+  <section className="list">
+   <div className="setting wrap"><strong>消息密度</strong><Tabs label="消息密度" items={[['compact','紧凑'],['spacious','舒展']]}
+     value={x.spacious?'spacious':'compact'} onChange={guard(v=>patch({spacious:v==='spacious'}))}/></div>
+  </section>
   {native&&<>
    {platform==='android'&&<section className="list">
     <Toggle title="超级省电" detail={x.lanOnly?'需先关闭「只通过局域网发送」，切换后将通过云端发送新消息。':'适合手机长期待机。仍会转发已选消息，后台不接收。剪贴板与局域网同步将关闭。'} checked={x.ultra} onChange={v=>x.lanOnly?rt.show('请先关闭「只通过局域网发送」'):v?set('ultra'):patch({ultra:false})}/>
@@ -190,7 +194,7 @@ export function Settings({s}) {
    <Line title="使用指南" onClick={()=>rt.route('guide')}/>
    <Line title="隐私说明" onClick={()=>rt.route('privacy')}/>
   </section>
-  <p className="footnote">MsgSync 2.0.0</p>
+  <p className="footnote">MsgSync 2.0.1</p>
   {popup==='targets'&&<Targets s={s} close={close}/>}
   {popup==='resume'&&<Confirm title="恢复云端发送？" text="新消息和之前暂停的云端发件将通过加密同步发送。只通过局域网发送的消息仍保留在本地通路。" action="恢复云端发送" close={close} run={()=>patch({lanOnly:false})}/>}
   {popup==='ultra'&&<Confirm title="让手机专心转发" text="开启后，退到后台将不再接收其他设备的消息，也不会保持长连接。剪贴板与局域网直连会关闭。外发仍需要短信或通知权限和可用网络。" action="开启超级省电" close={close} run={()=>patch({ultra:true})}/>}

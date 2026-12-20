@@ -461,6 +461,14 @@ class Runtime {
   async settings(patch){
     const s=this.session
     if(!s||isGuest(s))return
+    if(typeof patch.spacious==='boolean'&&Object.keys(patch).length===1){
+      return this.run(s,async()=>{
+        const settings={...s.settings,spacious:patch.spacious}
+        await this.save({...s,settings},s)
+        s.settings=settings
+        this.changed()
+      })
+    }
     if((s.settings.lanOnly&&(patch.ultra||patch.lan===false)) ||
        (patch.lanOnly&&(!s.settings.lan||s.settings.ultra)))return this.show('请先单独调整局域网发送范围')
     if(patch.lanOnly||(patch.clip&&(s.settings.lanOnly||s.settings.ultra)))patch.clip=false
@@ -483,6 +491,20 @@ class Runtime {
     }
     if(patch.ultra!==undefined)this.refresh(true)
     if(patch.lanOnly!==undefined||patch.lan!==undefined)this.flush(s).catch(e=>this.fail(s,e))
+  }
+  async star(s,event,starred){
+    if(isGuest(s))return false
+    return this.run(s,async()=>{
+      const items=[...s.ledger.items]
+      const i=items.findIndex(x=>x.item===event.item&&x.from===event.from)
+      if(i<0)return false
+      items[i]={...items[i],starred}
+      const ledger={...s.ledger,items}
+      await this.save({...s,ledger},s)
+      s.ledger=ledger
+      this.changed()
+      return true
+    })
   }
   async clearHistory(){
     const s=this.session

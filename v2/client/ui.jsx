@@ -1,5 +1,5 @@
 import {useEffect,useRef,useState,useSyncExternalStore} from 'react'
-import {GlassActionButton,GlassButton,GlassTabs} from '@/components/liquid-glass'
+import {GlassActionButton,GlassButton,GlassLayer,GlassTabs} from '@/components/liquid-glass'
 import {Switch} from '@/components/liquid-glass/controls/Switch'
 import {ArrowLeft,Check,Copy as CopyIcon,X} from 'lucide-react'
 import {copy,native} from './bridge.mjs'
@@ -41,8 +41,9 @@ export function Back({onClick,children='返回'}) {
  return <button type="button" className="back" onClick={onClick}><ArrowLeft size={17}/>{children}</button>
 }
 export const ink='bg-neutral-950 text-white dark:bg-neutral-100 dark:text-black'
+export const opal='bg-white text-neutral-900 dark:bg-neutral-800 dark:text-neutral-50'
 export function Button({children,onClick,icon,primary=false,className='',...props}) {
- return <GlassButton type="button" icon={icon} material={primary?'tinted':'clear'} className={(primary?ink:'')+' '+className}
+ return <GlassButton type="button" icon={icon} material="tinted" pull={false} tempo="quick" className={'control '+(primary?ink:opal)+' '+className}
    onClick={onClick?guard(onClick):undefined} {...props}>{children}</GlassButton>
 }
 export function Action({children,run,fail,pending='请稍候',success='已完成',...props}) {
@@ -50,8 +51,23 @@ export function Action({children,run,fail,pending='请稍候',success='已完成
    onAction={run} resetAfter={1400} onActionError={e=>fail?fail(explain(e)):rt.show(explain(e))} {...props}>{children}</GlassActionButton>
 }
 export function Tabs({items,value,onChange,label,size='md',className=''}) {
- return <GlassTabs aria-label={label} size={size} className={className} options={items.map(([value,label,icon])=>({value,label,icon}))}
+ return <GlassTabs aria-label={label} size={size} className={'segmented '+className} highlightClassName="rest-lens" options={items.map(([value,label,icon])=>({value,label,icon}))}
    value={value} onValueChange={onChange} />
+}
+// A stable surface independent of the travelling selection. The kit repaints
+// on scroll and content changes, with no continuous animation while idle.
+const optics={
+ borderColor:'#fff',borderAlpha:.82,borderWidth:1.25,
+ bendMode:'bezel',bendDepth:.48,refraction:1.32,dispersion:.07,rimShine:.8,
+ light:.76,inner:.58,frostMix:1,frostEdge:.63,shadow:0,cursorLight:false,
+ dark:{tint:.84,borderColor:'#fff',borderAlpha:.22}
+}
+export function Navigation({saving,...tabs}){
+ const reduce=useMedia('(prefers-reduced-motion: reduce)')
+ return <nav className="navigation" data-glass-host="" aria-label="主导航">
+   <GlassLayer tint={.55} blur={9} swell={false} optics={optics} disabled={saving||reduce}/>
+   <Tabs {...tabs} label="页面导航" size="lg"/>
+ </nav>
 }
 export function Toggle({title,detail,checked,onChange,disabled=false}) {
  const dark=useMedia('(prefers-color-scheme:dark)')
